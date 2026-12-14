@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>Мебельный конструктор</title><meta name="claude:search" content="Мебельный конструктор для менеджера мебельного салона: шкафы, кухни, кровати, столы, тумбы. Эскиз и 3D, цена по прайсу, список заказа.">
+<meta name="claude:search" content="Конструктор и калькулятор мебели на заказ для менеджера салона: распашные шкафы, купе, гардеробные, кухни, кровати, ТВ-тумбы. Эскиз, 3D-вид, расчёт цены по прайсу, предложение клиенту.">
+<style>
+
+:root{
+  --bg:#e9eef3;
+  --card:#fff;
+  --ink:#15202b;
+  --mut:#5a6a7a;
+  --line:#d0d8e0;
+  --ac:#0c6b6e;
+  --ac2:#0e8a8e;
+  --dark:#15202b;
+  --ok:#0a6b45;
+  --warn:#8a5500;
+  --shadow:0 2px 12px rgba(21,32,43,.07);
+  --radius:12px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+input,select{font-size:16px}
+html,body,svg,button,canvas{touch-action:manipulation}
+button{
+  border:1px solid var(--line);background:#fff;border-radius:9px;
+  padding:9px 13px;cursor:pointer;color:var(--ink);
+  transition:background .12s,border-color .12s,transform .08s;font-weight:500;
+}
+button:hover{border-color:#aab8c4;background:#f7f9fb}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button.pr{background:linear-gradient(145deg,var(--ac),var(--ac2));border-color:transparent;color:#fff;box-shadow:0 2px 6px rgba(12,107,110,.22)}
+button.pr:hover{filter:brightness(1.06)}
+button.on{background:var(--dark);border-color:var(--dark);color:#fff}
+header{
+  background:linear-gradient(135deg,#15202b,#1e2d3d);
+  color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;
+  gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);position:sticky;top:0;z-index:20;
+}
+header b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+header button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff;padding:8px 12px}
+header button:hover{background:rgba(255,255,255,.18)}
+nav{display:flex;gap:5px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;padding:8px 14px;border-radius:18px;font-size:13.5px}
+main{max-width:1260px;margin:auto;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.view{order:-1}
+h2{font-size:14px;margin:0 0 10px;font-weight:700;color:var(--ink)}
+.f{display:grid;gap:4px;margin-bottom:10px}
+.f label{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.f input,.f select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.f input:focus,.f select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(12,107,110,.1)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eef2f5;font-size:13.5px}
+.row:last-child{border-bottom:none}
+.tot{background:linear-gradient(145deg,#15202b,#1e2d3d);color:#fff;border-radius:11px;padding:12px 14px;margin-top:10px}
+.tot small{opacity:.65;font-size:11px}
+.tot strong{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;margin:3px 0}
+.msg{margin-top:8px;padding:9px 11px;border-radius:9px;background:#fff7e8;color:var(--warn);font-size:12.5px;line-height:1.4}
+.msg.ok{background:#e6f5ee;color:var(--ok)}
+.svgbox{display:flex;justify-content:center;background:linear-gradient(180deg,#f5f7fa,#e8edf2);border-radius:11px;overflow:hidden;border:1px solid #dde4eb;min-height:180px}
+.svgbox svg,.svgbox canvas{width:100%;max-width:640px;height:auto;display:block}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px;background:#fafbfc}
+.it small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.hint{font-size:12px;color:var(--mut);line-height:1.4}
+.hide{display:none!important}
+.back{position:fixed;inset:0;background:rgba(15,23,34,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:100;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:14px;padding:18px;width:min(740px,100%);max-height:90vh;overflow:auto;box-shadow:0 16px 48px rgba(0,0,0,.22)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#quote{display:none}
+#quote.show{display:block;max-width:1260px;margin:0 auto 12px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow)}
+#quote h1{font-size:20px;margin:0 0 6px}
+#quote table{width:100%;border-collapse:collapse;margin:10px 0}
+#quote th,#quote td{border:1px solid #c8d2dc;padding:9px 11px;text-align:left}
+#quote th{background:#eef3f7;font-weight:600}
+.ctl-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.block{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #eef2f5}
+.block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.block-title{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+@media(min-width:960px){
+  main{grid-template-columns:350px 1fr;align-items:start}
+  .view{order:0}
+  .left{grid-column:1;grid-row:1}
+  .right{grid-column:2;grid-row:1}
+  .rg{grid-template-columns:1fr 1fr 1fr}
+}
+@media print{
+  header,nav,main,.back{display:none!important}
+  #quote{display:block;padding:16px;box-shadow:none;border:none}
+  #quote table{width:100%;border-collapse:collapse}
+  #quote td,#quote th{border:1px solid #999;padding:6px;text-align:left}
+}
+.svgbox,.svgbox svg,.svgbox canvas{touch-action:pan-y;user-select:none}
+.svgbox{cursor:grab}
+.svgbox:active{cursor:grabbing}
+
+nav{flex-wrap:wrap;overflow:visible}#bLed{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}
+#wLeft>h2:not(#wT){display:none}#wLeft[data-t="0"]>#secs,#wLeft[data-t="0"]>#colors,#wLeft[data-t="0"]>p,#wLeft[data-t="1"]>#form,#wLeft[data-t="1"]>#colors,#wLeft[data-t="2"]>#form,#wLeft[data-t="2"]>#secs,#wLeft[data-t="2"]>p{display:none}
+[data-m],[data-c]{cursor:pointer}
+@media screen and (max-width:899px){header{position:static!important}#work{display:flex;flex-direction:column}#work>.right{display:contents!important}
+#work .view{order:-1;position:sticky;top:env(safe-area-inset-top,0px);z-index:8;padding:8px}
+.view .svgbox svg,.view .svgbox canvas{max-height:20vh}.view button{padding:6px 8px;font-size:13px}#hint3d,#priceBox .tot>small{display:none}#priceBox .msg{font-size:11px;padding:5px 8px}#work:has(input:focus) .view{position:static}#priceBox .tot>small:first-child{display:none}#priceBox{max-height:12vh;overflow:auto}
+#priceBox .row,#priceBox .msg.ok{display:none}#priceBox.open .row{display:flex}#priceBox .tot{padding:6px 10px;margin-top:6px}#priceBox .tot strong{font-size:19px}}
+
+.it{flex-wrap:wrap}.f input[type=color]{height:40px;padding:3px}
+#subbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px}
+@media screen and (min-width:900px){main{max-width:1500px!important}#work>.right{align-self:stretch;align-content:start}#work .view{position:sticky;top:8px}.view .svgbox svg,.view .svgbox canvas{max-height:52vh}}
+@media screen and (min-width:1250px){#work>.right{grid-template-columns:1fr 320px;align-items:start}}
+</style>
+<style>
+:root{--bg:#f2f5f5;--ink:#22303a;--mut:#62727c;--line:#dce4e5;--shadow:0 1px 3px rgba(20,60,70,.06)}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none;padding:8px 16px}
+header button,header button:hover{background:#eef5f5;border-color:var(--line);color:var(--ink)}
+button.on,nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.f label{text-transform:none;font-size:12.5px;letter-spacing:0}
+.tot{background:#e4f2f1;color:var(--ink)}.tot strong{color:var(--ac)}.tot small{opacity:.8}
+.svgbox{background:#f7f9f9}
+.tabs{background:#eef3f3;padding:4px;border-radius:12px;gap:4px}.tabs button{border:0;background:transparent;padding:8px 6px}
+.tabs button.on{background:#fff;color:var(--ac);box-shadow:var(--shadow)}
+.off{display:none!important}
+@media screen and (max-width:899px){#subbar{flex-wrap:nowrap;overflow-x:auto}#subbar button{flex:none}#priceBox .tot>small{display:none}}
+@media screen and (min-width:900px){
+header{position:static;gap:16px}header nav{flex:1;border:0;padding:0;background:none;flex-wrap:wrap}
+#subbar:empty{display:none}
+body main#work{max-width:none!important;grid-template-columns:clamp(290px,25vw,360px) minmax(0,1fr);grid-template-rows:100%;align-items:stretch;padding:10px}
+#work.hide{display:none}
+#work>.left{overflow:auto;min-height:0}
+body #work>.right{grid-template-columns:minmax(0,1fr) clamp(240px,20vw,320px);grid-template-rows:100%;min-height:0;align-items:stretch}
+#work>.right>.card{overflow:auto;min-height:0}
+body #work .view{position:static;display:flex;flex-direction:column;gap:8px}
+.view>div{margin:0!important;flex:none}
+.view>.svgbox{flex:1;min-height:180px;align-items:center}
+.view .svgbox svg,.view .svgbox canvas{max-width:100%;max-height:100%}
+.view .svgbox svg{width:100%;height:100%;position:absolute;inset:0}.view>.svgbox{position:relative}
+.view .svgbox canvas{width:auto!important;height:auto!important}
+#priceBox{max-height:42%;overflow:auto}
+#priceBox>div:not([class]){display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0!important}
+#priceBox .row{padding:3px 0}#priceBox .tot{margin-top:6px;padding:8px 14px}#priceBox .tot strong{font-size:23px;margin:0}
+#priceBox .msg{margin-top:5px;padding:6px 10px}#priceBox .msg.ok{display:none}
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Конструктор">
+</head>
+<body>
+<header>
+  <b>Мебельный конструктор</b>
+  <button onclick="openRates()" title="Настройка прайса">Прайс</button>
+</header>
+<nav id="nav"></nav>
+<main id="work">
+  <section class="card left" id="wLeft">
+    <h2 id="wT">Распашной шкаф</h2>
+    <div class="g2" id="form"></div>
+    <h2>Цвет</h2>
+    <div id="colors"></div>
+    <h2>Секции, полки, ящики</h2>
+    <div id="secs"></div>
+    <p class="hint">Боковины идут в пол. Цоколь — фронтальная утопленная планка. Шкаф выше 3000 мм делится на основную часть и антресоль.</p>
+  </section>
+  <section class="card left hide" id="cLeft"></section>
+  <section class="card left hide" id="bLeft">
+    <h2>Кровать</h2>
+    <div class="g2" id="bForm"></div>
+    <h2>Цвет</h2>
+    <div id="colorsB"></div>
+    <p class="hint">Цены кроватей задаются в окне «Прайс». Пока цены нет, кровать можно добавить в заказ, но в итог она не войдёт.</p>
+  </section>
+  <section class="card left hide" id="tLeft">
+    <h2>Стол</h2>
+    <div class="g2" id="tForm"></div>
+    <h2>Цвет</h2>
+    <div id="colorsT"></div>
+    <p class="hint">«Корпус» — ножки, опоры, тумбы; «Фасады» — столешница и ящики. Цены столов задаются в окне «Прайс». Пока цены нет, стол можно добавить в заказ, но в итог он не войдёт.</p>
+  </section>
+  <section class="card left hide" id="sLeft">
+    <h2>Тумбы и стеллажи</h2>
+    <div class="g2" id="sForm"></div>
+    <h2>Цвет</h2>
+    <div id="colorsS"></div>
+    <p class="hint">Цена ТВ-тумбы считается по Excel. Для остальных изделий цены задаются в окне «Прайс»; пока цены нет, изделие можно добавить в заказ, но в итог оно не войдёт.</p>
+  </section>
+  <section class="right" style="display:grid;gap:14px;min-width:0">
+    <div class="card view">
+      <div style="display:flex;gap:6px;margin-bottom:12px">
+        <button id="bV2" class="on" onclick="setView('2d')">Эскиз</button>
+        <button id="bV3" onclick="setView('3d')">3D</button>
+        <button id="bVd" class="hide" onclick="setView('dev')">Развёртка</button>
+      </div>
+      <div class="svgbox" id="svg"></div>
+      <div id="ctl3d" class="hide ctl-row">
+        <button onclick="rot(-20)" aria-label="Влево">◀</button>
+        <button onclick="rot(20)" aria-label="Вправо">▶</button>
+        <button onclick="s.rot=30;draw()">Сбросить</button>
+        <button id="bLed" onclick="s.ledOn=!s.ledOn;draw();ctlUpd()">Подсветка</button>
+        <div id="hint3d" class="hint" style="width:100%"></div>
+      </div>
+      <div class="ctl-row">
+        <button id="bFas" class="on" onclick="s.facade=!s.facade;upd()">Фасад: есть</button>
+        <button class="pr" onclick="addItem()">＋ В заказ</button>
+      </div>
+      <div id="priceBox"></div>
+    </div>
+    <div class="card">
+      <h2>Заказ</h2>
+      <div id="items"></div>
+      <div id="toast" class="msg hide"></div>
+      <div class="row" style="margin-top:8px;border:none;padding-top:10px">
+        <b>Итого по заказу</b>
+        <b id="sum" style="font-size:18px;color:var(--ac)">0 ₽</b>
+      </div>
+      <button class="pr" style="width:100%;margin-top:12px;padding:12px" onclick="offer()">Сформировать предложение</button>
+    </div>
+  </section>
+</main>
+<main id="stub" class="hide">
+  <section class="card">
+    <h2 id="stubT"></h2>
+    <p>Этот раздел готовится. Сейчас работают шкафы, кухни, кровати и тумбы.</p>
+    <button onclick="go(0)">К шкафам</button>
+  </section>
+</main>
+<section id="quote"></section>
+<div class="back" id="back">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">Прайс салона</h2>
+      <button onclick="closeRates()">Закрыть</button>
+    </div>
+    <p class="hint">Цены из Excel. Пустое поле значит «цена не настроена».</p>
+    <div class="rg" id="rg"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="pr" onclick="saveRates()">Сохранить</button>
+      <button onclick="resetRates()">Вернуть цены из Excel</button>
+    </div>
+  </div>
+</div>
+<script>
+const D={pvc0:85000,pvc1:90000,pvc2:100000,en0:150000,en1:170000,en2:null,ve0:170000,ve1:190000,gl:170000,coef:1.1,hFir:0,hHet:1000,hBlu:1200,sPvc:10000,sPvcH:20000,sEn:25000,sVe:35000,sAl:45000,back:17000,light:20000,aPvc:.1,aEn:.06,aVe:.06,aAl:.06,fw:600,drw:null};
+const L={pvc0:'Шкаф ПВХ мыло, ₽/пог. м',pvc1:'Шкаф ПВХ фреза 16, ₽/пог. м',pvc2:'Шкаф ПВХ толстые 20, ₽/пог. м',en0:'Эмаль мыло, ₽/пог. м',en1:'Эмаль фреза 16, ₽/пог. м',en2:'Эмаль толстые 20, ₽/пог. м',ve0:'Шпон мыло, ₽/пог. м',ve1:'Шпон фреза, ₽/пог. м',gl:'Стекло в AL-рамке, ₽/пог. м',coef:'Коэффициент высоких шкафов',hFir:'Петля Firmax, ₽',hHet:'Петля Hettich, ₽',hBlu:'Петля Blum, ₽',sPvc:'Боковина ПВХ, ₽/шт',sPvcH:'Боковина ПВХ 2720–3000, ₽/шт',sEn:'Боковина эмаль, ₽/м²',sVe:'Боковина шпон, ₽/м²',sAl:'Боковина AL, ₽/м²',back:'Задняя стенка, ₽/пог. м',light:'Вывод подсветки, ₽',aPvc:'Сборка ПВХ (доля)',aEn:'Сборка эмаль (доля)',aVe:'Сборка шпон (доля)',aAl:'Сборка AL (доля)',fw:'Ширина фасада, мм',drw:'Ящик шкафа, ₽/шт'};
+const KD={kn0:75000,kn1:80000,kn2:85000,ku0:90000,ku1:100000,ku2:100000,kh0:110000,kh1:130000,kh2:130000,kTh:2700,kUh:900,kLo:2,kAn:2,kp:80000,gd:45000,aLd:.1,tv0:35000,tv1:40000,rad:20000,tvSide:6000,h9:9,kPen:60000,kPs:10000,kSu:4000,kSl:5000,kLw:20000,kLp:20000,kVit:15000,kVitT:40000,kAv:25000,kMag:45000,kDr:8000,kD1:4000,kD2:8000,kD3:12000,kD4:22000,kTop1:15000,kTop2:30000,kTb:600,kSh:9000,kShL:3000,kAsm:45000,kAp:.1};
+const KL={kn0:'Кухня без верхних, ПВХ мыло, ₽/пог. м',kn1:'Кухня без верхних, ПВХ фреза 16, ₽/пог. м',kn2:'Кухня без верхних, ПВХ толстые 20, ₽/пог. м',ku0:'Кухня с верхними до 2700, ПВХ мыло, ₽/пог. м',ku1:'Кухня с верхними до 2700, фреза 16, ₽/пог. м',ku2:'Кухня с верхними до 2700, толстые 20, ₽/пог. м',kh0:'Кухня с верхними выше 2700, мыло, ₽/пог. м',kh1:'Кухня с верхними выше 2700, фреза 16, ₽/пог. м',kh2:'Кухня с верхними выше 2700, толстые 20, ₽/пог. м',kTh:'Порог повышенной ставки кухни, мм',kUh:'Верхний фасад до этой высоты: 2 петли, мм',kLo:'Петель на нижнюю распашную секцию, шт',kAn:'Петель на антресольный фасад, шт',kp:'Шкаф-купе (ПВХ, доводчик), ₽/пог. м',gd:'Открытая гардеробная ЛДСП, ₽/пог. м',aLd:'Сборка ЛДСП (доля)',tv0:'ТВ-тумба прямые фасады, ₽/пог. м',tv1:'ТВ-тумба с ящиками, ₽/пог. м',rad:'Радиусный элемент ТВ-тумбы, ₽/шт',tvSide:'Видимая боковина ТВ-тумбы ПВХ, ₽/м²',h9:'Петель на шкаф выше 3000 мм (всего), шт',kPen:'Пенал, ₽/шт',kPs:'Видимая боковина пенала, ₽/шт',kSu:'Верхняя боковина, ₽/шт',kSl:'Нижняя боковина, ₽/шт',kLw:'Подсветка рабочей зоны, ₽/вывод',kLp:'Подсветка пенала, ₽/вывод',kVit:'Витрина верхняя, ₽/шт',kVitT:'Витрина на пенал, ₽/шт',kAv:'Авентос, ₽/шт',kMag:'Волшебный угол, ₽/шт',kDr:'Ящик Firmax (база), ₽/шт',kD1:'Доплата Blum/Hettich скрытый, ₽/ящик',kD2:'Доплата Tandembox, ₽/ящик',kD3:'Доплата Legrabox, ₽/ящик',kD4:'Доплата Legrabox со стеклом, ₽/ящик',kTop1:'Столешница до 600 мм, ₽/м²',kTop2:'Столешница 600–1200 мм, ₽/м²',kTb:'Граница глубины столешницы, мм',kSh:'Стеновая панель, ₽/лист',kShL:'Макс. длина листа панели, мм',kAsm:'Минимальная сборка кухни, ₽',kAp:'Сборка кухни (доля)'};
+const TQK={tsT0:null,tsT1:null,tsT2:null,tsT3:null,tsT4:null,tsT5:null,tsT6:null},TQL={tsT0:'Стеллаж, ₽/шт',tsT1:'Комод, ₽/шт',tsT2:'Прикроватная тумба, ₽/шт',tsT3:'Обувница, ₽/шт',tsT4:'Консоль, ₽/шт',tsT5:'Навесная полка, ₽/шт',tsT6:'Тумба под раковину, ₽/шт'},TBK={tbT0:null,tbT1:null,tbT2:null,tbT3:null,tbT4:null,tbT5:null,tbDr:null,tbPd:null,tbMr:null,tbEx:null},TBL={tbT0:'Стол кухонный, ₽/шт',tbT1:'Стол обеденный, ₽/шт',tbT2:'Стол рабочий, ₽/шт',tbT3:'Стол компьютерный, ₽/шт',tbT4:'Стол журнальный, ₽/шт',tbT5:'Стол туалетный, ₽/шт',tbDr:'Стол: ящик под столешницей (доплата), ₽/шт',tbPd:'Стол: тумба (доплата), ₽/шт',tbMr:'Стол: зеркало (доплата), ₽/шт',tbEx:'Стол: раскладной (доплата), ₽/шт'},BDK={bdT0:null,bdT1:null,bdT2:null,bdT3:null,bdT4:null,bdT5:null,bdH1:null,bdH2:null},BDL={bdT0:'Кровать обычная, ₽/шт',bdT1:'Кровать с подъёмным механизмом, ₽/шт',bdT2:'Кровать с ящиками в основании, ₽/шт',bdT3:'Кровать-подиум, ₽/шт',bdT4:'Кровать двухъярусная, ₽/шт',bdT5:'Кровать-чердак, ₽/шт',bdH1:'Изголовье обычное (доплата), ₽/шт',bdH2:'Изголовье мягкое (доплата), ₽/шт'};
+Object.assign(D,KD);Object.assign(D,BDK);Object.assign(D,TBK);Object.assign(D,TQK);
+Object.assign(L,KL);Object.assign(L,BDL);Object.assign(L,TBL);Object.assign(L,TQL);
+let R={...D};try{Object.assign(R,JSON.parse(localStorage.getItem('mkRates')||'{}'))}catch(e){}
+const FIN={pvc:['Мыло','Фреза 16 мм','Толстые 20 мм'],en:['Мыло','Фреза 16 мм','Толстые 20 мм'],ve:['Мыло','Фреза'],gl:['Без обработки']};
+const MAT={pvc:'МДФ ПВХ',en:'МДФ эмаль',ve:'МДФ шпон',gl:'Стекло в AL-рамке'};
+let s={w:1800,h:2400,d:600,m:'pvc',f:0,high:0,hinge:'hFir',sides:0,backLen:0,led:0,cBody:'#f4f4f2',cFac:'#d8c8aa',view:'2d',rot:30,ledOn:true,kind:'sw',hm:2400,al:0,alW:600,hingeAl:'hFir',sidesAl:0,backAl:0,ledAl:0,doors:2,ledN:0,tvc:0,rad:0,plinth:100,facade:false,secs:[{w:1800,sh:[],rd:[],dr:[]}],pick:null},items=[],sid=1,last=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('ru-RU').format(Math.round(n||0))+' ₽';
+const num=(k,l)=>`<div class="f"><label>${l}</label><input id="${k}" type="number" min="0" value="${s[k]}" oninput="rd()"></div>`;
+const sel=(k,l,o)=>`<div class="f"><label>${l}</label><select id="${k}" onchange="rd()">${o.map(([v,t])=>`<option value="${v}" ${String(s[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></div>`;
+
+/* ===== helpers ===== */
+function tvSync(){if(s.kind!=='tv')return;s.secs.forEach(c=>{if(!c.hh)c.hh=s.h});s.h=Math.max(...s.secs.map(c=>c.hh))}
+function secH(i,v){s.secs[i].hh=Number(v)||0;tvSync();form();secUI();upd()}
+function kSecH(xm){let c=0;for(const q of s.secs){if(xm<c+q.w)return q.hh||s.h;c+=q.w}return s.secs[s.secs.length-1].hh||s.h}
+
+/* ===== realistic materials ===== */
+function matGrad(id,c){
+  const m=parseInt((c||'#ccc').slice(1),16),r=(m>>16)&255,g=(m>>8)&255,b=m&255;
+  const light=`rgb(${Math.min(255,r+28)},${Math.min(255,g+28)},${Math.min(255,b+22)})`;
+  const dark=`rgb(${Math.max(0,r-35)},${Math.max(0,g-35)},${Math.max(0,b-30)})`;
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`;
+}
+function glassGrad(id){
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e8f4fc" stop-opacity=".85"/>
+    <stop offset=".35" stop-color="#c5dff0" stop-opacity=".55"/>
+    <stop offset=".65" stop-color="#a8d0e8" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#dceef8" stop-opacity=".7"/>
+  </linearGradient>`;
+}
+function chromeGrad(id){
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f4f6f8"/><stop offset=".4" stop-color="#b9c0c7"/>
+    <stop offset=".55" stop-color="#8d969e"/><stop offset="1" stop-color="#dfe3e7"/>
+  </linearGradient>`;
+}
+
+/* ===== 2D body & facade (improved plinth + realism) ===== */
+function kBody2d(x0,y0,bh,sc,pl,W){
+  if(s.kind!=='tv')return `<rect x="${x0}" y="${y0}" width="${W}" height="${bh}" fill="url(#gBody)" stroke="#2a3340" stroke-width="1.5"/>`;
+  let c=x0,v='';
+  s.secs.forEach(q=>{
+    const hh=((q.hh||s.h)-pl)*sc;
+    v+=`<rect x="${c}" y="${y0+bh-hh}" width="${q.w*sc}" height="${hh}" fill="url(#gBody)" stroke="#2a3340" stroke-width="1.5"/>`;
+    c+=q.w*sc;
+  });
+  return v;
+}
+function kYt(i,y0,bh,sc,pl){return s.kind==='tv'&&i>0?y0+bh-(Math.min(s.secs[i-1].hh||s.h,s.secs[i].hh||s.h)-pl)*sc:y0}
+function kSeam2d(x0,y0,W,bh,sc,pl){
+  if((s.kind||'sw')!=='sw'||s.h<=3000)return'';
+  const ys=y0+bh-(s.hm-pl)*sc,tx=x0+W+6;
+  const t=(y,a,b)=>`<text x="${tx}" y="${y}" font-size="10" fill="#0d7377" font-weight="600">${a}</text><text x="${tx}" y="${y+11}" font-size="10" fill="#0d7377">${b}</text>`;
+  return `<line x1="${x0}" y1="${ys}" x2="${x0+W}" y2="${ys}" stroke="#2a3340" stroke-width="2.5"/>`+t((y0+ys)/2-5,'Антресоль',(s.h-s.hm)+' мм')+t((ys+y0+bh)/2-5,'Основная',s.hm+' мм');
+}
+function sFac(){
+  const al=s.kind==='sw'&&s.al,wm=al?s.w-s.alW:s.w,nm=wm>0?Math.max(1,Math.ceil(wm/R.fw)):0,na=al?Math.max(1,Math.ceil(s.alW/R.fw)):0,L=[];
+  for(let i=0;i<nm;i++)L.push({x:i*wm/nm,w:wm/nm,al:0});
+  for(let i=0;i<na;i++)L.push({x:wm+i*s.alW/na,w:s.alW/na,al:1});
+  return L;
+}
+function kFac2d(x0,y0,W,bh,sc,pl){
+  if(!s.facade||s.kind==='gd')return'';
+  const f=s.cFac,g=s.hs==='g',dk='#1d2530';
+  let v='';
+  if(s.kind==='cp'){
+    const n=Math.max(2,s.doors||2),ov=30*sc,pw=(W+(n-1)*ov)/n;
+    for(let i=0;i<n;i++){
+      const x=x0+i*(pw-ov);
+      v+=`<rect x="${x}" y="${y0}" width="${pw}" height="${bh}" fill="url(#gFac)" fill-opacity="${i%2?.92:1}" stroke="#6b5a48" stroke-width="1.2"/>`;
+      v+=`<rect x="${i%2?x+5:x+pw-8}" y="${y0+bh*.22}" width="3.5" height="${bh*.56}" rx="1.5" fill="${dk}"/>`;
+    }
+    return v+`<rect x="${x0}" y="${y0}" width="${W}" height="5" fill="${dk}"/><rect x="${x0}" y="${y0+bh-5}" width="${W}" height="5" fill="${dk}"/>`;
+  }
+  const sp=s.kind==='sw'&&s.h>3000,ys=y0+bh-(s.hm-pl)*sc;
+  sFac().forEach((q,i)=>{
+    const x=x0+q.x*sc,w=q.w*sc;
+    const isGlass=q.al||s.m==='gl';
+    const fl=isGlass?'url(#gGlass)':(q.al?'#cfe3ec':'url(#gFac)');
+    const st=isGlass?'#8a9eab':(q.al?'#8d969e':'#6b5a48');
+    const RR=(y,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fl}" stroke="${st}" stroke-width="1.2"/>`+(isGlass?`<rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" fill="none" stroke="#a8c0d0" stroke-width=".8" opacity=".6"/>`+(q.al?`<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" fill="none" stroke="#6b747c"/>`:''):'');
+    const hf=s.kind==='tv'?kSecH(q.x+q.w/2)-pl:null,ht=hf==null?bh:hf*sc,yt=y0+bh-ht;
+    v+=sp?RR(ys,y0+bh-ys)+RR(y0,ys-y0):RR(yt,ht);
+    if(g)v+=`<rect x="${x}" y="${yt}" width="${w}" height="5" fill="${dk}"/>`;
+    else if(s.kind==='tv'&&s.tvc)v+=[1,2].map(j=>`<line x1="${x}" y1="${yt+ht*j/3}" x2="${x+w}" y2="${yt+ht*j/3}" stroke="${st}"/>`).join('')+[0,1,2].map(j=>`<rect x="${x+w/2-10}" y="${yt+ht*(j+.5)/3-2}" width="20" height="4" rx="2" fill="${dk}"/>`).join('');
+    else v+=`<rect x="${i%2?x+10:x+w-14}" y="${sp?ys+(y0+bh-ys)/2-20:yt+ht/2-20}" width="4.5" height="40" rx="2" fill="${dk}"/>`;
+  });
+  return v;
+}
+function kFac3d(bx,x0,pl,h,zf,z1,cf,w){
+  if(!s.facade||s.kind==='gd')return;
+  const gl=s.hs==='g',DK='#2a2e33';
+  if(s.kind==='cp'){
+    const n=Math.max(2,s.doors||2),ov=30,pw=(w+(n-1)*ov)/n;
+    for(let i=0;i<n;i++){
+      const a=x0+i*(pw-ov),zz=i%2?z1-14:z1;
+      bx(a,a+pw,pl,h,zz-12,zz,cf);
+      bx(a+(i%2?8:pw-14),a+(i%2?14:pw-8),(pl+h)/2-250,(pl+h)/2+250,zz,zz+8,DK);
+    }
+    bx(x0,x0+w,h-30,h,zf,z1+2,DK);bx(x0,x0+w,pl,pl+20,zf,z1+2,DK);return;
+  }
+  const sp=s.kind==='sw'&&s.h>3000,ys=s.hm;
+  sFac().forEach((q,i)=>{
+    const a=x0+q.x,b=a+q.w,c=q.al?'#cfe3ec':cf,hh=s.kind==='tv'?kSecH(q.x+q.w/2):h;
+    if(sp){bx(a,b,pl,ys-2,zf,z1,c);bx(a,b,ys+2,h,zf,z1,c);bx(a,b,ys-2,ys+2,zf,z1-3,'#2a2e33')}
+    else bx(a,b,pl,hh,zf,z1,c);
+    const hx=i%2?a+25:b-35,ym=sp?(pl+ys)/2:(pl+hh)/2;
+    if(gl)bx(a,b,hh-30,hh-10,z1,z1+8,DK);
+    else if(s.kind==='tv'&&s.tvc){[0,1,2].forEach(j=>{const yy=pl+(hh-pl)*(j+.5)/3;bx((a+b)/2-60,(a+b)/2+60,yy-5,yy+5,z1,z1+14,DK)})}
+    else bx(hx,hx+10,ym-150,ym+150,z1,z1+20,DK);
+  });
+}
+const kTitle=()=>{
+  const K=s.kind||'sw',d=`${s.w}×${s.h}×${s.d}`;
+  return K==='cp'?`Шкаф-купе ${d}, ${s.doors} дв.`:K==='gd'?`Открытая гардеробная ${d}`:K==='tv'?`ТВ-тумба ${d}, ${s.tvc?'с ящиками':'прямые фасады'}`:`Распашной шкаф ${d}, ${MAT[s.m]}, ${FIN[s.m][s.f]}`;
+};
+
+/* ===== form / UI ===== */
+function form(){
+  const K=s.kind||'sw',t={sw:'Распашной шкаф',cp:'Шкаф-купе',gd:'Открытая гардеробная',tv:'ТВ-тумба'}[K],hg=[['hFir','Firmax'],['hHet','Hettich'],['hBlu','Blum']],hsl=sel('hs','Ручки',[['s','Скоба'],['g','Gola']]);
+  if($('wT'))$('wT').textContent=t;
+  let h=(mode==='wd'&&K!=='tv'?sel('kind','Тип изделия',[['sw','Распашной'],['cp','Купе'],['gd','Открытая гардеробная']]):'')+(K==='tv'?`<div class="f"><label>Вид изделия</label><select onchange="sub4Set(this.value)">${kO(SUBO,'tv')}</select></div>`:'')+num('w','Ширина, мм')+(K==='tv'?`<div class="f"><label>Общая высота, мм (по самой высокой секции)</label><input type="number" value="${s.h}" disabled></div>`:num('h','Высота, мм'))+num('d','Глубина, мм')+'';
+  if(K==='sw')h+=sel('m','Материал фасадов',Object.entries(MAT))+sel('f','Обработка фасада',FIN[s.m].map((t,i)=>[i,t]))+sel('high','Фасады от 2720 мм',[[0,'Нет'],[1,'Да']])+sel('hinge','Петли основной секции',hg)+(s.h>3000?num('hm','Высота основной части, мм')+`<div class="f"><label>Высота антресоли, мм (остаток)</label><input id="hmA" type="number" value="${s.h-s.hm}" disabled></div>`:'')+sel('vs','Видимые боковины',VS)+sel('bw','Задняя стенка',[[0,'Нет'],[1,'Да']])+sel('led','Подсветка боковин внутри',[[0,'Нет'],[1,'Да']])+hsl+sel('al','Алюминиевая секция',[[0,'Нет'],[1,'Да']])+(s.al?num('alW','Ширина AL-секции, мм')+sel('hingeAl','Петли AL-секции',hg)+num('sidesAl','Видимые боковины AL, шт')+sel('bwA','Задняя стенка AL',[[0,'Нет'],[1,'Да']])+num('ledAl','Выводы подсветки AL, шт'):'');
+  if(K==='cp')h+=num('doors','Двери-купе, шт')+sel('bw','Задняя стенка',[[0,'Нет'],[1,'Да']])+num('ledN','Выводы подсветки, шт');
+  if(K==='gd')h+=sel('bw','Задняя стенка',[[0,'Нет'],[1,'Да']]);
+  if(K==='tv')h+=sel('tvc','Конструкция',[[0,'Прямые распашные фасады'],[1,'С ящиками']])+num('rad','Радиусные элементы, шт')+sel('vs','Видимые боковины',VS)+hsl;
+  $('form').innerHTML=h;
+}
+function rd(){
+  const g=q=>{const e=$(q);return e?e.value:undefined},sg=()=>[s.kind,s.m,s.al,s.h>3000].join(),b4=sg(),mv=g('m'),mc=mv!==undefined&&mv!==s.m;
+  if(mc){s.m=mv;s.f=0}
+  ['w','h','d','plinth','high','sides','backLen','led','hm','al','alW','sidesAl','backAl','ledAl','doors','ledN','tvc','rad','bw','bwA','top','vs'].concat(mc?[]:['f']).forEach(q=>{const v=g(q);if(v!==undefined)s[q]=Number(v)||0});
+  ['hinge','hingeAl','hs','kind'].forEach(q=>{const v=g(q);if(v!==undefined)s[q]=v});
+  if(s.kind==='tv')tvSync();if(sg()!==b4)form();const ha=$('hmA');if(ha)ha.value=s.h-s.hm;syncW();secUI();upd();
+}
+
+/* ===== CALC — unchanged formulas ===== */
+function calc(){
+  const e=[],miss=[],K=s.kind||'sw';
+  if(s.w<300||s.h<300||s.d<200)e.push('Проверьте размеры: ширина и высота от 300, глубина от 200 мм');
+  if(K==='sw'){
+    if(s.h>3000){if(s.hm<500||s.hm>3000)e.push('Высота основной части от 500 до 3000 мм');else if(s.h-s.hm<100||s.h-s.hm>3000)e.push('Высота антресоли от 100 до 3000 мм')}
+    else if(s.high&&s.h>=300&&s.h<2735)e.push('Для фасадов от 2720 мм высота шкафа должна быть 2735–3000 мм');
+    if(s.al&&(s.alW<200||s.alW>s.w))e.push('Ширина AL-секции: от 200 мм и не больше ширины шкафа');
+  }
+  if(K==='cp'&&s.doors<2)e.push('Двери-купе: от 2 шт');
+  if(s.plinth<0||s.plinth>=s.h)e.push('Цоколь должен быть меньше высоты шкафа');
+  const sum=s.secs.reduce((a,c)=>a+c.w,0);
+  if(Math.abs(sum-s.w)>1)e.push(`Сумма ширин секций ${sum} мм, а ширина шкафа ${s.w} мм`);
+  s.secs.forEach((c,i)=>{
+    const H=(K==='tv'&&c.hh?c.hh:s.h)-s.plinth;
+    if(K==='tv'&&c.hh<s.plinth+150)e.push(`Секция ${i+1}: высота слишком маленькая`);
+    if(c.w<200)e.push(`Секция ${i+1}: ширина от 200 мм`);
+    const ds=[...c.dr].sort((a,b)=>a.b-b.b);
+    if(ds.some(d=>d.h<=0||d.b<0||d.b+d.h>H))e.push(`Секция ${i+1}: ящик выходит за высоту шкафа`);
+    if(ds.some((d,j)=>j&&ds[j-1].b+ds[j-1].h>d.b))e.push(`Секция ${i+1}: ящики налезают друг на друга`);
+    if(c.sh.some(x=>x<=0||x>=H))e.push(`Секция ${i+1}: полка вне высоты шкафа`);
+    if(c.rd.some(x=>x<=0||x>=H))e.push(`Секция ${i+1}: штанга вне высоты шкафа`);
+  });
+  const nDr=s.secs.reduce((a,c)=>a+c.dr.length,0),dp=R.drw!=null&&R.drw!==''?nDr*R.drw:0,drNote=nDr>0&&(R.drw==null||R.drw==='')?'Ящики ('+nDr+' шт): цена не настроена, в сумму не включены':'';
+  if(e.length)return{e,miss};
+  const M=(q,l)=>{if(R[q]==null||R[q]===''){miss.push('Цена не настроена: '+l);return 0}return R[q]},dn=nDr?`, ящиков: ${nDr}`:'';
+  if(K==='cp'){const b=M('kp','шкаф-купе'),man=s.w/1000*b,ext=s.backLen*R.back+s.ledN*R.light+dp,asm=(man+ext)*R.aPvc;return{e,miss,man,ext,hw:0,asm,total:man+ext+asm,drNote,warn:'Фасады-купе: прайс не предоставлен, в сумму не включены',info:`Двери-купе: ${s.doors}`+dn+(s.ledN?`, подсветка: ${s.ledN} шт`:'')}}
+  if(K==='gd'){const b=M('gd','открытая гардеробная'),man=s.w/1000*b,ext=s.backLen*R.back+dp,asm=(man+ext)*R.aLd;return{e,miss,man,ext,hw:0,asm,total:man+ext+asm,drNote,info:'Корпус ЛДСП без фасадов'+dn}}
+  if(K==='tv'){const b=M(s.tvc?'tv1':'tv0','ТВ-тумба'),man=s.w/1000*b,ext=s.rad*R.rad+(()=>{let a=0;const hs=[s.secs[0].hh||s.h,s.secs[s.secs.length-1].hh||s.h];for(let j=0;j<s.sides;j++)a+=s.d*(hs[j]||s.h)/1e6;return a})()*R.tvSide+dp,asm=(man+ext)*R.aPvc;return{e,miss,man,ext,hw:0,asm,total:man+ext+asm,drNote,info:(s.tvc?'С ящиками':'Прямые фасады')+(s.rad?`, радиусных: ${s.rad}`:'')+dn}}
+  const key=s.m==='gl'?'gl':s.m==='ve'?'ve'+Math.min(s.f,1):s.m+s.f,base=R[key],al=!!s.al,wm=al?s.w-s.alW:s.w;
+  if(base==null||base==='')miss.push('Цена не настроена: '+MAT[s.m]+', '+FIN[s.m][s.f]);
+  if(al&&(R.gl==null||R.gl===''))miss.push('Цена не настроена: стекло в AL-рамке');
+  const nm=sFac().filter(q=>!q.al).length,na=al?Math.ceil(s.alW/R.fw):0,tall=s.h>3000,ah=s.high?s.h-15:s.h,pr=q=>q<=2399?5:q<=2600?6:7,hnM=tall?R.h9:nm*pr(ah),hnA=na*pr(tall?s.hm:ah),coef=(s.high||(s.m==='ve'&&s.f===1&&s.h>2720)||tall)?R.coef:1,hi=s.h>=2720&&s.h<=3000;
+  let extM=s.m==='pvc'?s.sides*(hi?R.sPvcH:R.sPvc):s.sides*s.d*s.h/1e6*(s.m==='en'?R.sEn:s.m==='ve'?R.sVe:R.sAl);
+  extM+=s.backLen*R.back+(s.led?2*s.secs.length:0)*R.light+dp;
+  const extA=al?s.sidesAl*s.d*s.h/1e6*R.sAl+s.backAl*R.back+s.ledAl*R.light:0,hwM=hnM*R[s.hinge],hwA=hnA*R[s.hingeAl||'hFir'],manM=base!=null&&base!==''&&wm>0?wm/1000*base*coef:0,manA=al&&R.gl!=null&&R.gl!==''?s.alW/1000*R.gl*coef:0,a=R[{pvc:'aPvc',en:'aEn',ve:'aVe',gl:'aAl'}[s.m]],asm=(manM+extM+hwM)*a+(manA+extA+hwA)*R.aAl,man=manM+manA,ext=extM+extA,hw=hwM+hwA,nar=(wm>0&&wm/nm<400)||(al&&s.alW/na<400);
+  return{e,miss,man,ext,hw,asm,total:man+ext+hw+asm,drNote,warn:nar?'Ширина фасада меньше 400 мм (рекомендуется 400–600 мм)':'',info:`Фасадов: ${nm+na}, петель: ${hnM+hnA}`+(al?`, AL-секция: ${s.alW} мм`:'')+dn+(s.led?`, подсветка: ${2*s.secs.length} шт`:'')};
+}
+
+function upd(){
+  if(mode==='kt')return kupd();if(mode==='bd')return bupd();if(mode==='tb')return tupd();if(mode==='ts')return tqupd();
+  last=calc();$('bFas').textContent='Фасад: '+(s.facade?'есть':'убран');$('bFas').className=s.facade?'on':'';
+  draw();$('bV2').className=s.view==='2d'?'on':'';$('bV3').className=s.view==='3d'?'on':'';$('ctl3d').classList.toggle('hide',s.view!=='3d');ctlUpd();
+  const r=last,b=$('priceBox');
+  if(r.e.length){b.innerHTML=`<div class="msg">${r.e.join('<br>')}</div>`;return}
+  if(r.miss.length){b.innerHTML=`<div class="msg">${r.miss.join('<br>')}. Задайте цену в окне «Прайс».</div>`;return}
+  b.innerHTML=`<div style="margin-top:12px"><div class="row"><span>Изготовление</span><b>${fmt(r.man)}</b></div><div class="row"><span>Доп. элементы</span><b>${fmt(r.ext)}</b></div><div class="row"><span>Фурнитура</span><b>${fmt(r.hw)}</b></div><div class="row"><span>Сборка</span><b>${fmt(r.asm)}</b></div></div><div class="tot"><small>ЦЕНА ИЗДЕЛИЯ</small><strong>${fmt(r.total)}</strong><small>${r.info}</small></div>${r.warn?`<div class="msg">${r.warn}</div>`:''}${r.drNote?`<div class="msg">${r.drNote}. Задайте цену в окне «Прайс».</div>`:''}<div class="msg ok">Расчёт по формулам Excel. Перед продажей сверьте с контрольным примером.</div>`;
+}
+
+/* ===== DRAW 2D — realistic plinth, materials, glass ===== */
+function draw(){
+  if(mode==='kt')return kdraw();if(mode==='bd')return bdraw();if(mode==='tb')return tdraw();if(mode==='ts')return tqdraw();
+  if(s.view==='3d')return draw3d();
+  const w=Math.max(s.w,300),h=Math.max(s.h,300),pl=Math.min(Math.max(s.plinth,0),h-100),k=Math.min(500/w,330/h),W=w*k,H=h*k,x0=(640-W)/2,y0=18,bh=(h-pl)*k,n=Math.max(1,Math.ceil(w/R.fw)),dw=W/n;
+  const plH=pl*k;
+  let v=`<svg viewBox="0 0 640 410" role="img" aria-label="Эскиз шкафа">
+    <defs>
+      ${matGrad('gBody',s.cBody)}
+      ${matGrad('gFac',s.cFac)}
+      ${glassGrad('gGlass')}
+      ${chromeGrad('chr')}
+      <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".12"/></filter>
+      <linearGradient id="gPlinth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a424c"/><stop offset="1" stop-color="#2a3038"/></linearGradient>
+      <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8dde3" stop-opacity="0"/><stop offset="1" stop-color="#c5ccd4" stop-opacity=".35"/></linearGradient>
+    </defs>
+    <!-- soft floor shadow -->
+    <ellipse cx="${x0+W/2}" cy="${y0+bh+plH+8}" rx="${W*.48}" ry="6" fill="#000" opacity=".08"/>
+    ${kBody2d(x0,y0,bh,k,pl,W)}`;
+  let cx=x0;
+  s.secs.forEach((c,i)=>{
+    const cw=c.w*k;
+    if(i>0)v+=`<line x1="${cx}" y1="${kYt(i,y0,bh,k,pl)}" x2="${cx}" y2="${y0+bh}" stroke="#2a3340" stroke-width="2.5"/>`;
+    c.sh.forEach(sh=>{
+      const y=y0+bh-sh*k;
+      v+=`<line x1="${cx+3}" y1="${y}" x2="${cx+cw-3}" y2="${y}" stroke="#2a3340" stroke-width="2.5"/><text x="${cx+cw/2}" y="${y-4}" text-anchor="middle" font-size="11" fill="#0d7377" font-weight="600">${sh}</text>`;
+    });
+    c.rd.forEach(h2=>{
+      const y=y0+bh-h2*k;
+      v+=`<circle cx="${cx+7}" cy="${y}" r="5" fill="#4a525a"/><circle cx="${cx+cw-7}" cy="${y}" r="5" fill="#4a525a"/>
+        <rect x="${cx+7}" y="${y-3.5}" width="${cw-14}" height="7" rx="3.5" fill="url(#chr)" stroke="#6b747c" stroke-width=".6"/>
+        <line x1="${cx+11}" y1="${y-1.6}" x2="${cx+cw-11}" y2="${y-1.6}" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+        <text x="${cx+cw/2}" y="${y-10}" text-anchor="middle" font-size="11" fill="#4a525a">штанга ${h2}</text>`;
+    });
+    c.dr.forEach(d=>{
+      const dh=d.h*k,yy=y0+bh-(d.b+d.h)*k;
+      v+=`<rect x="${cx+5}" y="${yy}" width="${cw-10}" height="${dh}" fill="url(#gFac)" stroke="#6b5a48" stroke-width="1.5" rx="1"/>
+        <rect x="${cx+cw/2-14}" y="${yy+dh/2-2.5}" width="28" height="5" rx="2.5" fill="#1d2530"/>`;
+    });
+    if(!s.facade)caps(c.dr,h-pl).forEach(y=>v+=`<rect x="${cx+2}" y="${y0+bh-y*k-3}" width="${cw-4}" height="4" fill="#1d2530"/>`);
+    if(s.led&&!s.facade){
+      v+=`<rect x="${cx+3}" y="${y0+8}" width="5" height="${bh-16}" fill="#f6c453" opacity=".9"/>
+        <rect x="${cx+cw-8}" y="${y0+8}" width="5" height="${bh-16}" fill="#f6c453" opacity=".9"/>`;
+    }
+    cx+=cw;
+  });
+  v+=kFac2d(x0,y0,W,bh,k,pl)+kSeam2d(x0,y0,W,bh,k,pl);
+
+  /* Боковины в пол + фронтальный утопленный цоколь (современная схема салона) */
+  if(plH>2){
+    // Боковины продолжаются до пола (тонкие вертикальные полосы по краям)
+    const sideW = Math.max(4, Math.min(10, W*0.012));
+    v+=`<rect x="${x0}" y="${y0+bh}" width="${sideW}" height="${plH}" fill="url(#gBody)" stroke="#2a3340" stroke-width=".8"/>`;
+    v+=`<rect x="${x0+W-sideW}" y="${y0+bh}" width="${sideW}" height="${plH}" fill="url(#gBody)" stroke="#2a3340" stroke-width=".8"/>`;
+    // Фронтальный цоколь (утоплен относительно фасада, только спереди)
+    const kickInset = Math.max(10, W*0.03);
+    v+=`<rect x="${x0+sideW}" y="${y0+bh+1}" width="${W-sideW*2}" height="${plH-1}" fill="url(#gPlinth)" stroke="#1a1f26" stroke-width=".8"/>`;
+    // Тень / линия зазора над цоколем
+    v+=`<line x1="${x0+sideW}" y1="${y0+bh+.5}" x2="${x0+W-sideW}" y2="${y0+bh+.5}" stroke="#0f1419" stroke-width="1.5" opacity=".5"/>`;
+    // Мягкая тень под изделием
+    v+=`<ellipse cx="${x0+W/2}" cy="${y0+bh+plH+5}" rx="${W*0.42}" ry="5" fill="#000" opacity=".07"/>`;
+  }
+
+  v+=`<text x="320" y="${y0+H+24}" text-anchor="middle" font-size="14" fill="#0d7377" font-weight="600">${s.w} мм</text>
+    <text x="${x0-14}" y="${y0+H/2}" text-anchor="middle" font-size="14" fill="#0d7377" font-weight="600" transform="rotate(-90 ${x0-14} ${y0+H/2})">${s.h} мм</text>
+    <text x="320" y="${y0+H+42}" text-anchor="middle" font-size="12" fill="#5c6b7a">${s.facade?'Чтобы увидеть секции, полки и ящики, нажмите «Фасад»':'Фасад убран — видна внутренность'}</text>`;
+  $('svg').innerHTML=v+'</svg>';
+}
+
+function say(t){const m=$('toast');m.textContent=t;m.classList.remove('hide');setTimeout(()=>m.classList.add('hide'),4000)}
+function addItem(){if(mode==='kt')return kadd();if(mode==='bd')return badd();if(mode==='tb')return tadd();if(mode==='ts')return tqadd();if(last.e.length||last.miss.length||!last.total){say('Сначала исправьте замечания под рисунком');return}items.push({id:sid++,t:kTitle(),info:last.info,r:last});renderItems()}
+function renderItems(){$('items').innerHTML=items.length?items.map(o=>`<div class="it"><div><b>${o.t}</b><small>${o.info} · ${o.r.np?'цена не настроена':fmt(o.r.total)}</small></div><button onclick="delItem(${o.id})">Удалить</button></div>`).join(''):'<p class="hint">Пока пусто. Рассчитайте изделие и нажмите «В заказ».</p>';$('sum').textContent=fmt(items.reduce((a,o)=>a+o.r.total,0))}
+function delItem(id){items=items.filter(o=>o.id!==id);renderItems()}
+function offer(){if(!items.length){say('Добавьте изделие в заказ');return}$('quote').innerHTML=`<h1>Предварительный расчёт</h1><p>${new Date().toLocaleDateString('ru-RU')}</p><table><tr><th>Изделие</th><th>Состав</th><th>Цена</th></tr>${items.map(o=>`<tr><td>${o.t}</td><td>${o.info}</td><td>${o.r.np?'цена не настроена':fmt(o.r.total)}</td></tr>`).join('')}</table>${items.some(o=>o.r.np)?'<p>Изделия без цены в итог не входят.</p>':''}<h2>Итого: ${fmt(items.reduce((a,o)=>a+o.r.total,0))}</h2>`;$('quote').classList.add('show');$('quote').scrollIntoView({behavior:'smooth'})}
+
+const SEC=['Шкафы','Кухни','Кровати','Столы','Тумбы и стеллажи'];
+function go(i){
+  mode=i===1?'kt':i===2?'bd':i===3?'tb':i===4&&sub4!=='tv'?'ts':'wd';
+  const w=1;$('work').classList.toggle('hide',!w);$('stub').classList.toggle('hide',w);$('stubT').textContent=SEC[i]+' — временно';
+  $('cLeft').classList.toggle('hide',mode!=='kt');$('wLeft').classList.toggle('hide',mode!=='wd');$('bLeft').classList.toggle('hide',mode!=='bd');$('tLeft').classList.toggle('hide',mode!=='tb');$('sLeft').classList.toggle('hide',mode!=='ts');
+  $('bLed').classList.toggle('hide',mode!=='wd');$('bFas').classList.toggle('hide',mode==='bd'||mode==='tb'||mode==='ts');
+  $('bV2').textContent=mode==='kt'?'Модуль':'Эскиз';$('bVd').className='hide';
+  if(mode!=='kt'&&s.view==='dev')s.view='2d';
+  if(mode==='kt')kui();else if(mode==='bd')bui();else if(mode==='tb')tui();else if(mode==='ts')tqui();
+  else{const K=i===4?'tv':(s.kind==='tv'?'sw':s.kind||'sw');if(K!==s.kind){const was=s.kind;s.kind=K;if(K==='tv'){s.m='pvc';s.f=0;if(s.h>1500){s.h=500;s.d=400}tvSync()}else if(was==='tv'&&s.h<1500){s.h=2400;s.d=600}}form();secUI()}
+  nav(i);if(w)upd();
+}
+function nav(a){$('nav').innerHTML=SEC.map((t,i)=>`<button class="${i===a?'on':''}" onclick="go(${i})">${t}</button>`).join('')}
+function openRates(){$('rg').innerHTML=Object.keys(L).map(k=>`<div class="f"><label>${L[k]}</label><input data-k="${k}" type="number" step="any" value="${R[k]??''}" placeholder="не настроено"></div>`).join('');$('back').style.display='flex'}
+function closeRates(){$('back').style.display='none'}
+function saveRates(){document.querySelectorAll('[data-k]').forEach(el=>R[el.dataset.k]=el.value===''?null:Number(el.value));try{localStorage.setItem('mkRates',JSON.stringify(R))}catch(e){}closeRates();upd()}
+function resetRates(){R={...D};try{localStorage.removeItem('mkRates')}catch(e){}openRates();upd()}
+
+const Hin=i=>Math.max(100,((s.kind==='tv'&&s.secs[i]&&s.secs[i].hh)||s.h)-s.plinth);
+const inp='style="flex:1;padding:8px;border:1px solid var(--line);border-radius:8px"';
+function syncW(){const L=s.secs;if(L.length===1)L[0].w=s.w;else{const d=s.w-L.reduce((a,c)=>a+c.w,0),l=L[L.length-1];if(d&&l.w+d>=200)l.w+=d}}
+function pickUI(i,t){
+  const q=s.pick;if(!q||q.t!==t||(t!=='sec'&&q.i!==i))return null;
+  const c=s.secs[i],H=Hin(i);let L=[],q1='';
+  if(t==='sec'){q1='Какую секцию поделить пополам?';L=s.secs.map((x,j)=>[`splitSec(${j})`,`Секция ${j+1} (${x.w} мм)`])}
+  if(t==='sh'){q1='Какую зону поделить полкой?';const pts=[0,...c.sh,H];L=pts.slice(0,-1).map((a,z)=>[`splitZone(${i},${z})`,`Зона ${z+1}: ${a}–${pts[z+1]} мм`])}
+  if(t==='dr'){q1='Куда поставить ящик?';let p=0;const fr=[];c.dr.forEach(d=>{if(d.b-p>=50)fr.push([p,d.b]);p=Math.max(p,d.b+d.h)});if(H-p>=50)fr.push([p,H]);L=[...fr.map(([a,b])=>[`placeDr(${i},${a},${b})`,`Свободно: ${a}–${b} мм`]),...c.dr.map((d,j)=>[`splitDr(${i},${j})`,`Поделить ящик ${j+1} (${d.h} мм) пополам`])]}
+  if(t==='rd'){q1='Куда поставить штангу?';const pts=[0,...c.rd,H];L=pts.slice(0,-1).map((a,z)=>[`splitRd(${i},${z})`,`Зона ${z+1}: ${a}–${pts[z+1]} мм`])}
+  return `<div class="msg">${q1}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${L.map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')}<button onclick="s.pick=null;secUI()">Отмена</button></div>`;
+}
+function secUI(){
+  const row=(x,j,i,f,d)=>`<div style="display:flex;gap:6px;margin-top:5px"><input type="number" min="0" value="${x}" ${inp} onchange="${f}(${i},${j},this.value)"><button onclick="${d}(${i},${j})">✕</button></div>`;
+  $('secs').innerHTML=s.secs.map((c,i)=>`<div class="it" style="display:block"><div style="display:flex;gap:8px;align-items:end"><div class="f" style="margin:0;flex:1"><label>Секция ${i+1}: ширина, мм</label><input type="number" min="0" value="${c.w}" onchange="secW(${i},this.value)"></div>${s.secs.length>1?`<button onclick="delSec(${i})">Удалить</button>`:''}</div>${s.kind==='tv'?`<div class="f" style="margin:8px 0 0"><label>Секция ${i+1}: высота, мм</label><input type="number" min="0" value="${c.hh||s.h}" onchange="secH(${i},this.value)"></div>`:''}<div style="margin-top:8px"><b>Полки</b> <span class="hint">высота от дна, мм</span></div>${c.sh.map((x,j)=>row(x,j,i,'shV','shDel')).join('')}<div style="margin-top:8px"><b>Штанги</b> <span class="hint">высота от дна, мм</span></div>${c.rd.map((x,j)=>row(x,j,i,'rdV','rdDel')).join('')}<div style="margin-top:8px"><b>Ящики</b></div>${c.dr.map((x,j)=>`<div style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px"><div class="f" style="margin-bottom:6px"><label>Ящик ${j+1}: от дна, мм</label><input type="number" min="0" value="${x.b}" onchange="drB(${i},${j},this.value)"></div><div class="f" style="margin-bottom:6px"><label>Высота ящика, мм</label><input type="number" min="0" value="${x.h}" onchange="drV(${i},${j},this.value)"></div><button onclick="drDel(${i},${j})">Удалить ящик</button></div>`).join('')}<div style="margin-top:8px">${pickUI(i,'sh')||pickUI(i,'rd')||pickUI(i,'dr')||`<div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="shAdd(${i})">＋ Полка</button><button onclick="rdAdd(${i})">＋ Штанга</button><button onclick="drAdd(${i})">＋ Ящик</button>${c.sh.length>1?`<button onclick="shEq(${i})">Полки поровну</button>`:''}</div>`}</div></div>`).join('')+(pickUI(0,'sec')||'<button onclick="secAdd()">＋ Секция</button>');
+}
+function secAdd(){if(s.secs.length===1)return splitSec(0);s.pick={t:'sec'};secUI()}
+function splitSec(i){s.facade=false;const c=s.secs[i],h=Math.floor(c.w/2);c.w-=h;s.secs.splice(i+1,0,{w:h,hh:c.hh,sh:[],rd:[],dr:[]});s.pick=null;secUI();upd()}
+function delSec(i){const L=s.secs,j=i>0?i-1:i+1;L[j].w+=L[i].w;L.splice(i,1);syncW();secUI();upd()}
+function secW(i,v){const L=s.secs,c=L[i],n=Number(v)||0,j=i<L.length-1?i+1:i-1,d=n-c.w;if(L[j]&&L[j].w-d>=100)L[j].w-=d;c.w=n;secUI();upd()}
+function shAdd(i){s.facade=false;const c=s.secs[i];if(!c.sh.length){c.sh.push(Math.round(Hin(i)/2/10)*10);secUI();return upd()}s.pick={t:'sh',i};secUI();upd()}
+function splitZone(i,z){s.facade=false;const c=s.secs[i],pts=[0,...c.sh,Hin(i)];c.sh.push(Math.round((pts[z]+pts[z+1])/2/10)*10);c.sh.sort((a,b)=>a-b);s.pick=null;secUI();upd()}
+function shEq(i){const c=s.secs[i],n=c.sh.length;c.sh=c.sh.map((_,j)=>Math.round(Hin(i)*(j+1)/(n+1)/10)*10);secUI();upd()}
+function shV(i,j,v){const c=s.secs[i];c.sh[j]=Number(v)||0;c.sh.sort((a,b)=>a-b);secUI();upd()}
+function shDel(i,j){s.secs[i].sh.splice(j,1);secUI();upd()}
+function drAdd(i){s.facade=false;const c=s.secs[i];if(!c.dr.length){c.dr.push({b:0,h:200});secUI();return upd()}s.pick={t:'dr',i};secUI();upd()}
+function placeDr(i,a,b){s.facade=false;const c=s.secs[i];c.dr.push({b:a,h:Math.min(200,b-a)});c.dr.sort((x,y)=>x.b-y.b);s.pick=null;secUI();upd()}
+function splitDr(i,j){s.facade=false;const c=s.secs[i],d=c.dr[j],a=Math.ceil(d.h/2);c.dr.splice(j,1,{b:d.b,h:a},{b:d.b+a,h:d.h-a});s.pick=null;secUI();upd()}
+function rdAdd(i){s.facade=false;const c=s.secs[i];if(!c.rd.length){c.rd.push(Math.round(Hin(i)/2/10)*10);secUI();return upd()}s.pick={t:'rd',i};secUI();upd()}
+function splitRd(i,z){s.facade=false;const c=s.secs[i],pts=[0,...c.rd,Hin(i)];c.rd.push(Math.round((pts[z]+pts[z+1])/2/10)*10);c.rd.sort((a,b)=>a-b);s.pick=null;secUI();upd()}
+function rdV(i,j,v){const c=s.secs[i];c.rd[j]=Number(v)||0;c.rd.sort((a,b)=>a-b);secUI();upd()}
+function rdDel(i,j){s.secs[i].rd.splice(j,1);secUI();upd()}
+function drB(i,j,v){const c=s.secs[i];c.dr[j].b=Number(v)||0;c.dr.sort((a,b)=>a.b-b.b);secUI();upd()}
+function drV(i,j,v){s.secs[i].dr[j].h=Number(v)||0;upd()}
+function drDel(i,j){s.secs[i].dr.splice(j,1);secUI();upd()}
+
+const SW=[['Белый','#f4f4f2'],['Дуб','#c9a46c'],['Орех','#6e4b32'],['Графит','#3b3f45'],['Серый','#a7adb3'],['Бежевый','#d8c8aa']];
+function colorUI(){
+  const hh=[['cBody','Корпус'],['cFac','Фасады']].map(([k,l])=>`<div class="f"><label>${l}</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${SW.map(([n,c])=>`<button title="${n}" aria-label="${n}" onclick="setC('${k}','${c}')" style="width:34px;height:34px;padding:0;border-radius:50%;background:${c};border:${s[k]===c?'3px solid #0d7377':'1px solid #999'};box-shadow:${s[k]===c?'0 0 0 2px #fff,0 0 0 4px #0d7377':'none'}"></button>`).join('')}<input type="color" value="${s[k]}" aria-label="Свой цвет" oninput="s.${k}=this.value;upd()" onchange="colorUI()" style="width:44px;height:34px;padding:0;border-radius:8px;border:1px solid var(--line)"></div></div>`).join('');
+  $('colors').innerHTML=hh;if($('colorsB'))$('colorsB').innerHTML=hh;if($('colorsT'))$('colorsT').innerHTML=hh;if($('colorsS'))$('colorsS').innerHTML=hh;
+}
+function setC(k,c){s[k]=c;colorUI();upd()}
+function setView(v){s.view=v;upd()}
+function rot(d){s.rot=(s.rot+d+360)%360;draw()}
+function ctlUpd(){const b=$('bLed');b.textContent=s.led?'Подсветка: '+(s.ledOn?'вкл':'выкл'):'Подсветка не добавлена';b.disabled=!s.led}
+
+/* ===== 3D (kept intact + minor polish) ===== */
+let C3=null;
+function draw3d(){
+  const el=$('svg'),w=Math.max(s.w,300),h=Math.max(s.h,300),d=Math.max(s.d,200),pl=Math.min(Math.max(s.plinth,0),h-100),t=18,B=[],x0=-w/2,z1=d/2,z0=-d/2,zf=z1-t,zm=(z0+zf)/2,cb=s.cBody,cf=s.cFac,n=s.secs.length,bx=(...q)=>B.push(q);
+  // Боковины в пол + фронтальный цоколь (3D)
+  const pinset=Math.max(14,w*0.025);
+  // Боковины до пола
+  bx(x0,x0+t,0,pl,z0,zf,cb);
+  bx(-x0-t,-x0,0,pl,z0,zf,cb);
+  // Фронтальный утопленный цоколь
+  bx(x0,-x0,0,pl,zf,z1,cf);if(s.top){bx(x0,-x0,h,h+100,zf,z1,cf);if(s.top==2||s.top==4)bx(x0,x0+t,h,h+100,z0,zf,cf);if(s.top>2)bx(-x0-t,-x0,h,h+100,z0,zf,cf)}
+  // Дно корпуса над цоколем
+  bx(x0,-x0,pl,pl+t,z0,zf,cb);
+  if(s.kind==='tv'){
+    let c0=0;s.secs.forEach((q,i)=>{const a=x0+c0,b=a+q.w,hh=q.hh||s.h;bx(a,b,hh-t,hh,z0,zf,cb);bx(a,b,pl+t,hh-t,z0,z0+6,cb);if(i===0)bx(a,a+t,pl,hh,z0,zf,cb);if(i===s.secs.length-1)bx(b-t,b,pl,hh,z0,zf,cb);c0+=q.w});
+  }else{
+    bx(x0,-x0,h-t,h,z0,zf,cb);bx(x0,x0+t,pl,h,z0,zf,cb);bx(-x0-t,-x0,pl,h,z0,zf,cb);bx(x0+t,-x0-t,pl+t,h-t,z0,z0+6,cb);
+    if((s.kind||'sw')==='sw'&&s.h>3000){bx(x0+t,-x0-t,s.hm-9,s.hm+9,z0+6,zf,cb);bx(x0-1,x0,s.hm-2,s.hm+2,z0,zf,'#2a2e33');bx(-x0,-x0+1,s.hm-2,s.hm+2,z0,zf,'#2a2e33')}
+  }
+  const led=s.led&&!s.facade,lc=s.ledOn?'#fff0b0':'#d5d9dc',y1=pl+t+30,y2=h-t-30;let cum=0;
+  s.secs.forEach((c,i)=>{
+    const L=i?x0+cum+t/2:x0+t,Rr=x0+cum+c.w-(i<n-1?t/2:t);
+    if(i>0)bx(x0+cum-t/2,x0+cum+t/2,pl+t,(s.kind==='tv'?Math.max(s.secs[i-1].hh||s.h,c.hh||s.h):h)-t,z0,zf,cb);
+    if(led){bx(L,L+5,y1,y2,zm-10,zm+10,lc,'led');bx(Rr-5,Rr,y1,y2,zm-10,zm+10,lc,'led')}
+    [...c.sh,...caps(c.dr,(c.hh&&s.kind==='tv'?c.hh:h)-pl)].forEach(y=>bx(L,Rr,pl+y,pl+y+t,z0+6,zf-2,cb));
+    c.rd.forEach(y=>bx(L,Rr,pl+y,pl+y,zm,zm,'#d3d9de','rod'));
+    if(!s.facade)c.dr.forEach(q=>{const ym=pl+q.b+q.h/2,xm=(L+Rr)/2;bx(L+2,Rr-2,pl+q.b,pl+q.b+q.h-2,zf,z1,cf);bx(xm-30,xm+30,ym-6,ym+6,z1,z1+14,'#2a2e33')});
+    cum+=c.w;
+  });
+  kFac3d(bx,x0,pl,h,zf,z1,cf,w);
+  if(window.KB)KB(B,bx,{x0,z0});else{if(s.vs&1)bx(x0-2,x0,0,h,z0,zf,cf);if(s.vs&2)bx(x0+w,x0+w+2,0,h,z0,zf,cf)}
+  const Wd=960,Hd=615;
+  if(!C3){const cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;cv.style.cssText='width:100%;height:auto;display:block;border-radius:10px';const q=document.createElement('canvas');q.width=Wd;q.height=Hd;C3={cv,q,zb:new Float32Array(Wd*Hd)}}
+  if(el.firstChild!==C3.cv){el.innerHTML='';el.appendChild(C3.cv)}
+  const a=s.rot*Math.PI/180,p=.32,ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(p),sp=Math.sin(p),hd=Math.hypot(w,d),sc=Math.min(.9*Wd/hd,.86*Hd/(h*cp+hd*sp)),cy0=h*cp/2,ctx=C3.cv.getContext('2d'),img=ctx.createImageData(Wd,Hd),px=img.data,zb=C3.zb,idb=new Uint8Array(Wd*Hd);
+  zb.fill(-1e9);for(let i=0;i<px.length;i+=4){px[i]=238;px[i+1]=241;px[i+2]=244;px[i+3]=255}
+  const PJ=(x,y,z)=>{const X=x*ca+z*sa,Z=-x*sa+z*ca;return[Wd/2+X*sc,Hd/2-(y*cp-Z*sp-cy0)*sc,y*sp+Z*cp]},RGB=c=>{const m=parseInt(c.slice(1),16);return[m>>16,m>>8&255,m&255]},LD=[-.35,.75,.55],LL=Math.hypot(...LD);
+  function tri(P,Q,S,c,id){const x1=Math.max(0,Math.floor(Math.min(P[0],Q[0],S[0]))),x2=Math.min(Wd-1,Math.ceil(Math.max(P[0],Q[0],S[0]))),y1_=Math.max(0,Math.floor(Math.min(P[1],Q[1],S[1]))),y2_=Math.min(Hd-1,Math.ceil(Math.max(P[1],Q[1],S[1]))),dn=(Q[1]-S[1])*(P[0]-S[0])+(S[0]-Q[0])*(P[1]-S[1]);if(Math.abs(dn)<1e-9)return;
+  for(let y=y1_;y<=y2_;y++)for(let x=x1;x<=x2;x++){const X=x+.5,Y=y+.5,l1=((Q[1]-S[1])*(X-S[0])+(S[0]-Q[0])*(Y-S[1]))/dn,l2=((S[1]-P[1])*(X-S[0])+(P[0]-S[0])*(Y-S[1]))/dn,l3=1-l1-l2;if(l1<-.001||l2<-.001||l3<-.001)continue;const z=l1*P[2]+l2*Q[2]+l3*S[2],i=y*Wd+x;if(z>zb[i]){zb[i]=z;const f=TX?grain(x,y):1;px[i*4]=c[0]*f;px[i*4+1]=c[1]*f;px[i*4+2]=c[2]*f;idb[i]=id}}}
+  const quad=(A,Bq,C,D,c,id)=>{tri(A,Bq,C,c,id);tri(A,C,D,c,id)},cl=v=>Math.max(0,Math.min(255,Math.round(v)));
+  const FC=[[0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[0,0,-1,[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]],[1,0,0,[[1,0,1],[1,0,0],[1,1,0],[1,1,1]]],[-1,0,0,[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[0,1,0,[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]]];
+  B.forEach(([xa,xb,ya,yb,za,zz,col,k])=>{
+    TX=col===s.cFac&&s.tFac!=='plain'?s.tFac:col===s.cBody&&s.tBody!=='plain'?s.tBody:0;const base=RGB(col);
+    if(k==='rod'){const N=10,r=11,H=[LD[0]/LL,LD[1]/LL+sp,LD[2]/LL+cp],HL=Math.hypot(...H);for(let j=0;j<N;j++){const t1=j/N*2*Math.PI,t2=(j+1)/N*2*Math.PI,m=(t1+t2)/2,ny=Math.cos(m),nz=Math.sin(m),nrx=nz*sa,nrz=nz*ca;if(ny*sp+nrz*cp<=0)continue;const df=Math.max(0,(LD[0]*nrx+LD[1]*ny+LD[2]*nrz)/LL),sg=Math.pow(Math.max(0,(nrx*H[0]+ny*H[1]+nrz*H[2])/HL),20)*200,c=base.map(v=>cl(v*(.35+.65*df)+sg)),pt=(x,tt)=>PJ(x,ya+r*Math.cos(tt),za+r*Math.sin(tt));quad(pt(xa,t1),pt(xb,t1),pt(xb,t2),pt(xa,t2),c,0)}return}
+    FC.forEach(([nx,ny,nz,cs])=>{const nrx=nx*ca+nz*sa,nrz=-nx*sa+nz*ca;if(ny*sp+nrz*cp<=.001)return;const f=.5+.5*Math.max(0,(LD[0]*nrx+LD[1]*ny+LD[2]*nrz)/LL),c=k==='led'?base:base.map(v=>cl(v*f)),P4=cs.map(([fx,fy,fz])=>PJ(fx?xb:xa,fy?yb:ya,fz?zz:za));quad(P4[0],P4[1],P4[2],P4[3],c,k==='led'?1:0)});
+  });
+  ctx.putImageData(img,0,0);
+  if(led&&s.ledOn&&'filter' in ctx){const g=C3.q.getContext('2d'),im2=g.createImageData(Wd,Hd),d2=im2.data;for(let i=0;i<idb.length;i++)if(idb[i]){d2[i*4]=255;d2[i*4+1]=205;d2[i*4+2]=90;d2[i*4+3]=255}g.putImageData(im2,0,0);ctx.save();ctx.filter='blur(12px)';ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.9;ctx.drawImage(C3.q,0,0);ctx.restore()}
+  $('hint3d').textContent=s.facade&&s.led?'Уберите фасад, чтобы увидеть подсветку':'Крутите пальцем или мышью. '+s.w+' × '+s.h+' × '+s.d+' мм';
+}
+(()=>{let dr=null;const el=$('svg');el.addEventListener('pointerdown',e=>{if(s.view==='3d'){dr=e.clientX;try{el.setPointerCapture(e.pointerId)}catch(x){}}});el.addEventListener('pointermove',e=>{if(dr!==null){s.rot=((s.rot+(e.clientX-dr)*.6)%360+360)%360;dr=e.clientX;draw()}});['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>{dr=null}))})();
+
+/* ===== KITCHEN (all logic preserved) ===== */
+let mode='wd',kid=0;
+const KN={low:'Нижний',up:'Верхний',tall:'Пенал',cor:'Угол нижний',ucor:'Угол верхний',fr:'Холодильник'},KS_={low:'Низ',up:'Верх',tall:'Пенал',cor:'Угол',ucor:'Угол в.',fr:'Холод.'};
+const DT=[['Firmax (база)',null],['Blum/Hettich скрытый','kD1'],['Tandembox','kD2'],['Legrabox','kD3'],['Legrabox со стеклом','kD4']];
+const EX=[['vit','Витрины верхние, шт'],['vitT','Витрины на пенал, шт'],['av','Авентос, шт'],['sU','Верхние боковины, шт'],['sL','Нижние боковины, шт'],['sT','Видимые боковины пенала, шт'],['ledW','Подсветка рабочей зоны, выводы'],['ledT','Подсветка пенала, выводы']];
+const KSH={s:'прямая',c:'угловая',u:'П-образная'};
+const kmk=t=>({id:++kid,t,w:t==='cor'||t==='ucor'?900:600,uh:720,off:0,nf:0,an:0,anh:400,top:'',mag:0,sh:[],dr:[],ap:[]});
+let k={shape:'s',act:0,H:2200,dep:600,wall:0,fin:0,hinge:'hFir',dt:0,hs:'s',vit:0,vitT:0,av:0,sU:0,sL:0,sT:0,ledW:0,ledT:0,sel:null,pick:null,addm:0,runs:[{low:[kmk('low')],up:[],hg:'hFir',ha:'hFir'}]};
+k.sel=k.runs[0].low[0].id;
+const kh=m=>m.t==='tall'?k.H-100:(m.t==='up'||m.t==='ucor')?m.uh:720,kb=m=>(m.t==='up'||m.t==='ucor')?k.H-m.uh:100,knf=m=>m.nf||(m.w>600?2:1);
+const kocc=m=>[...m.dr.map(d=>[d.b,d.b+d.h]),...m.ap.map(d=>[d.b,d.b+d.h])].sort((a,b)=>a[0]-b[0]);
+function kzones(m,hm){let p=0;const f=[];kocc(m).forEach(o=>{if(o[0]-p>=150)f.push([p,o[0]]);p=Math.max(p,o[1])});if(hm-p>=150)f.push([p,hm]);return f}
+const kext=r=>{let u=0;r.up.forEach(m=>u+=(m.off||0)+m.w);return Math.max(r.low.reduce((a,m)=>a+m.w,0),u)};
+function kget(){for(const r of k.runs)for(const row of [r.low,r.up]){const m=row.find(q=>q.id===k.sel);if(m)return{m,row,r}}return null}
+function kShape(v){k.shape=v;const n={s:1,c:2,u:3}[v];while(k.runs.length<n)k.runs.push({low:[kmk('low')],up:[],hg:'hFir',ha:'hFir'});k.runs.length=n;if(k.act>=n)k.act=0;if(!kget())k.sel=null}
+function kS(q,v){if(q==='shape')kShape(v);else k[q]=(q==='hinge'||q==='hs')?v:Number(v)||0;kui();upd()}
+function kSel(id){k.sel=id;k.pick=null;kui();upd()}
+function kAddM(t){const m=kmk(t),r=k.runs[k.act];(t==='up'||t==='ucor'?r.up:r.low).push(m);k.sel=m.id;k.addm=0;k.pick=null;kui();upd()}
+function kMv(d){const g=kget();if(!g)return;const i=g.row.indexOf(g.m),j=i+d;if(j<0||j>=g.row.length)return;[g.row[i],g.row[j]]=[g.row[j],g.row[i]];kui();upd()}
+function kDelM(){const g=kget();if(!g)return;g.row.splice(g.row.indexOf(g.m),1);k.sel=null;k.pick=null;kui();upd()}
+function kF(q,v){const g=kget();g.m[q]=Number(v)||0;kui();upd()}
+function kT(v){const g=kget();g.m.top=v;if(v==='dw'||v==='fr'){g.m.sh=[];g.m.dr=[];g.m.ap=[]}kui();upd()}
+function kShA(){const m=kget().m;s.facade=false;if(!m.sh.length){m.sh.push(Math.round(kh(m)/2/10)*10);kui();return upd()}k.pick={t:'sh'};kui();upd()}
+function kShS(z){const m=kget().m,p=[0,...m.sh,kh(m)];m.sh.push(Math.round((p[z]+p[z+1])/2/10)*10);m.sh.sort((a,b)=>a-b);k.pick=null;kui();upd()}
+function kShV(j,v){const m=kget().m;m.sh[j]=Number(v)||0;m.sh.sort((a,b)=>a-b);kui();upd()}
+function kShD(j){kget().m.sh.splice(j,1);kui();upd()}
+const KDEF={dr:200,ov:600,mw:380};
+function kPut(m,kind,a,b){const h=Math.min(KDEF[kind],b-a);if(kind==='dr')m.dr.push({b:a,h});else m.ap.push({k:kind,b:a,h});m.dr.sort((x,y)=>x.b-y.b);m.ap.sort((x,y)=>x.b-y.b)}
+function kDrA(kind){const m=kget().m;s.facade=false;if(!kocc(m).length){kPut(m,kind,m.t==='tall'&&kind!=='dr'?600:0,kh(m));kui();return upd()}k.pick={t:'pl',kind};kui();upd()}
+function kPl(a,b){kPut(kget().m,k.pick.kind,a,b);k.pick=null;kui();upd()}
+function kSpD(j){const m=kget().m,d=m.dr[j],a=Math.ceil(d.h/2);m.dr.splice(j,1,{b:d.b,h:a},{b:d.b+a,h:d.h-a});k.pick=null;kui();upd()}
+function kLV(l,j,q,v){const m=kget().m;m[l][j][q]=Number(v)||0;m[l].sort((x,y)=>x.b-y.b);kui();upd()}
+function kLD(l,j){kget().m[l].splice(j,1);kui();upd()}
+function kpick(m){
+  const p=k.pick;if(!p)return'';
+  const hm=kh(m);let q='',L=[];
+  if(p.t==='sh'){q='Какую зону поделить полкой?';const pt=[0,...m.sh,hm];L=pt.slice(0,-1).map((a,z)=>[`kShS(${z})`,`Зона ${z+1}: ${a}–${pt[z+1]} мм`])}
+  else{q='Куда поставить?';let pp=0;const fr=[];kocc(m).forEach(o=>{if(o[0]-pp>=50)fr.push([pp,o[0]]);pp=Math.max(pp,o[1])});if(hm-pp>=50)fr.push([pp,hm]);L=fr.map(([a,b])=>[`kPl(${a},${b})`,`Свободно: ${a}–${b} мм`]);if(p.kind==='dr')L.push(...m.dr.map((d,j)=>[`kSpD(${j})`,`Поделить ящик ${j+1} (${d.h} мм) пополам`]))}
+  return`<div class="msg">${q}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${L.map(([f,l])=>`<button onclick="${f}">${l}</button>`).join('')}<button onclick="k.pick=null;kui()">Отмена</button></div>`;
+}
+const kO=(a,v)=>a.map(([x,t])=>`<option value="${x}" ${String(v)===String(x)?'selected':''}>${t}</option>`).join('');
+const kBS='style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"';
+function kedit(){
+  const g=kget();if(!g)return'<p class="hint">Выберите модуль или добавьте новый.</p>';
+  const m=g.m,t=m.t,isU=t==='up'||t==='ucor',low=t==='low'||t==='cor',nn=(l,fn,v)=>`<div class="f"><label>${l}</label><input type="number" min="0" value="${v}" onchange="${fn}"></div>`,sl=(l,fn,a,v)=>`<div class="f"><label>${l}</label><select onchange="${fn}">${kO(a,v)}</select></div>`;
+  let h=`<h2 style="margin-top:14px">${KN[t]}, ${m.w} мм</h2><div style="display:flex;gap:6px;margin-bottom:8px"><button onclick="kMv(-1)">◀</button><button onclick="kMv(1)">▶</button><button onclick="kDelM()">Удалить модуль</button></div><div class="g2">${t==='tall'?sl('Ширина, мм','kF(\'w\',this.value)',[400,450,500,600].map(x=>[x,x]),m.w):nn('Ширина, мм','kF(\'w\',this.value)',m.w)}`;
+  if(isU)h+=nn('Высота, мм','kF(\'uh\',this.value)',m.uh)+nn('Отступ слева, мм','kF(\'off\',this.value)',m.off)+sl('Антресоль','kF(\'an\',this.value)',[[0,'Нет'],[1,'Да']],m.an)+(m.an?nn('Высота антресоли, мм','kF(\'anh\',this.value)',m.anh):'');
+  if(t==='fr')return h+'</div>';
+  h+=sl('Створки','kF(\'nf\',this.value)',[[0,'Авто'],[1,'1 фасад'],[2,'2 фасада пополам']],m.nf);
+  if(low)h+=sl('Сверху / начинка','kT(this.value)',[['','Обычный'],['sink','Мойка'],['hob','Варочная'],['dw','Посудомойка']],m.top);
+  if(t==='tall')h+=sl('Начинка','kT(this.value)',[['','Обычный'],['fr','Холодильник']],m.top);
+  if(t==='cor')h+=sl('Волшебный угол','kF(\'mag\',this.value)',[[0,'Нет'],[1,'Да']],m.mag);
+  h+='</div>';
+  if(m.top==='dw'||m.top==='fr')return h;
+  h+=`<div><b>Полки</b> <span class="hint">высота от дна, мм</span></div>${m.sh.map((x,j)=>`<div style="display:flex;gap:6px;margin-top:5px"><input type="number" min="0" value="${x}" ${kBS} onchange="kShV(${j},this.value)"><button onclick="kShD(${j})">✕</button></div>`).join('')}${isU?'':'<div style="margin-top:8px"><b>Ящики</b></div>'}${m.dr.map((x,j)=>`<div style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px"><div class="g2"><div class="f" style="margin:0"><label>Ящик ${j+1}: от дна</label><input type="number" min="0" value="${x.b}" onchange="kLV('dr',${j},'b',this.value)"></div><div class="f" style="margin:0"><label>Высота</label><input type="number" min="0" value="${x.h}" onchange="kLV('dr',${j},'h',this.value)"></div></div><button style="margin-top:6px" onclick="kLD('dr',${j})">Удалить ящик</button></div>`).join('')}${isU?'':'<div style="margin-top:8px"><b>Техника</b></div>'}${m.ap.map((x,j)=>`<div style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px"><div class="g2"><div class="f" style="margin:0"><label>${x.k==='ov'?'Духовка':'Микроволновка'}: от дна</label><input type="number" min="0" value="${x.b}" onchange="kLV('ap',${j},'b',this.value)"></div><div class="f" style="margin:0"><label>Высота</label><input type="number" min="0" value="${x.h}" onchange="kLV('ap',${j},'h',this.value)"></div></div><button style="margin-top:6px" onclick="kLD('ap',${j})">Удалить</button></div>`).join('')}<div style="margin-top:8px">${kpick(m)||`<div style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="kShA()">＋ Полка</button>${isU?'':`<button onclick="kDrA('dr')">＋ Ящик</button><button onclick="kDrA('ov')">＋ Духовка</button><button onclick="kDrA('mw')">＋ Микроволновка</button>`}</div>`}</div>`;
+  return h;
+}
+const HG=[['hFir','Firmax'],['hHet','Hettich'],['hBlu','Blum']];
+function kRS(q,v){k.runs[k.act][q]=v;kui();upd()}
+const kAnX=()=>Math.max(0,...k.runs.flatMap(r=>r.up.filter(m=>m.an).map(m=>m.anh)));
+function kui(){
+  const r=k.runs[k.act],sl=(q,l,a)=>`<div class="f"><label>${l}</label><select onchange="kS('${q}',this.value)">${kO(a,k[q])}</select></div>`,nm=(q,l)=>`<div class="f"><label>${l}</label><input type="number" min="0" value="${k[q]}" onchange="kS('${q}',this.value)"></div>`,chip=m=>`<button class="${m.id===k.sel?'on':''}" onclick="kSel(${m.id})">${KS_[m.t]} ${m.w}</button>`,add=[['low','Нижний'],['up','Верхний'],['tall','Пенал'],['cor','Угол нижний'],['ucor','Угол верхний'],['fr','Холодильник']];
+  $('cLeft').innerHTML=`<h2>Кухня</h2><div class="g2">${sl('shape','Форма',[['s','Прямая'],['c','Угловая'],['u','П-образная']])}${sl('fin','Обработка фасада (ПВХ)',FIN.pvc.map((t,i)=>[i,t]))}${sl('dt','Тип ящика',DT.map((t,i)=>[i,t[0]]))}${sl('hs','Ручки',[['s','Скоба'],['g','Gola']])}${nm('H','Высота кухни, мм')}${nm('dep','Глубина столешницы, мм')}${sl('wp','Стеновая панель',[[0,'Нет'],[1,'Да']])+(k.wp?sl('pm','Материал панели',MT):'')+sl('tm','Материал столешницы',MT.slice(0,5))+col('tc','Цвет столешницы')+(k.wp?col('pc','Цвет панели'):'')}</div><h2>Участки</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${k.runs.map((_,i)=>`<button class="${i===k.act?'on':''}" onclick="k.act=${i};kui();upd()">Участок ${i+1}</button>`).join('')}</div><div class="g2"><div class="f"><label>Петли участка</label><select onchange="kRS('hg',this.value)">${kO(HG,r.hg)}</select></div>${r.up.some(m=>m.an)?`<div class="f"><label>Петли антресоли</label><select onchange="kRS('ha',this.value)">${kO(HG,r.ha)}</select></div>`:''}</div><div class="hint">Низ</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px">${r.low.map(chip).join('')||'<span class="hint">пусто</span>'}</div><div class="hint">Верх</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px">${r.up.map(chip).join('')||'<span class="hint">пусто</span>'}</div>${k.addm?`<div class="msg">Какой модуль добавить?</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${add.map(([t,l])=>`<button onclick="kAddM('${t}')">${l}</button>`).join('')}<button onclick="k.addm=0;kui()">Отмена</button></div>`:'<button class="pr" onclick="k.addm=1;kui()">＋ Модуль</button>'}${kedit()}<h2 style="margin-top:14px">Допы кухни</h2><div class="g2">${EX.map(([q,l])=>nm(q,l)).join('')}</div>`;
+}
+function kcalc(){
+  const e=[],miss=[],P=R;let man=0,hn=0,lowW=0,pen=0,dr=0,nU=0,tw=0,mag=0,hw=0,nA=0;
+  if(k.H<1500)e.push('Высота кухни от 1500 мм');
+  if(k.dep<100||k.dep>1200)e.push('Глубина столешницы от 100 до 1200 мм');
+  k.runs.forEach((r,i)=>{
+    const n='Участок '+(i+1),w=kext(r);tw+=w;let hr=0,hA=0,mxA=0;
+    if(!r.low.length&&!r.up.length)e.push(n+': добавьте модуль');
+    [...r.low,...r.up].forEach(m=>{
+      const hm=kh(m),nm=n+', '+KN[m.t]+' '+m.w,isU=m.t==='up'||m.t==='ucor';
+      if(m.t==='tall'){if(![400,450,500,600].includes(m.w))e.push(nm+': ширина пенала 400, 450, 500 или 600')}else if(m.w<200)e.push(nm+': ширина от 200 мм');
+      if(isU){if(m.uh<300||m.uh>1200)e.push(nm+': высота от 300 до 1200 мм');else if(k.H-m.uh<1160)e.push(nm+': верх упирается в столешницу, уменьшите высоту')}
+      if(m.sh.some(y=>y<=0||y>=hm))e.push(nm+': полка вне высоты модуля');
+      const oc=kocc(m);if(oc.some(o=>o[0]<0||o[1]>hm||o[1]<=o[0])||oc.some((o,j)=>j&&oc[j-1][1]>o[0]))e.push(nm+': ящики и техника выходят за модуль или налезают друг на друга');
+      const fz=kzones(m,hm).length>0&&m.top!=='dw'&&m.top!=='fr';
+      dr+=m.dr.length;
+      if(isU){if(fz){const f=knf(m);nU+=f;hr+=f*(m.uh<=P.kUh?2:3)}if(m.an){if(m.anh<100||m.anh>1000)e.push(nm+': высота антресоли от 100 до 1000 мм');mxA=Math.max(mxA,m.anh);const fa=knf(m);nA+=fa;hA+=fa*P.kAn}}
+      else{if(m.t==='tall')pen++;else if(m.t!=='fr'){lowW+=m.w;if(fz)hr+=knf(m)*P.kLo;if(m.t==='cor'&&m.mag)mag++}}
+    });
+    const rate=P[(r.up.length?(k.H+mxA>P.kTh?'kh':'ku'):'kn')+k.fin];hw+=hr*(P[r.hg||'hFir']||0)+hA*(P[r.ha||'hFir']||0);hn+=hr+hA;
+    if(rate==null||rate==='')miss.push(n+': цена не настроена');else man+=w/1000*rate;
+  });
+  const ex=Math.max(0,dr-3),sk=DT[k.dt][1];let ext=0;
+  [['kPen',pen],['kPs',k.sT],['kSu',k.sU],['kSl',k.sL],['kLw',k.ledW],['kLp',k.ledT],['kVit',k.vit],['kVitT',k.vitT],['kAv',k.av],['kMag',mag],['kDr',ex]].forEach(([q,c])=>{if(!c)return;if(P[q]==null)miss.push(KL[q]+': цена не настроена');else ext+=c*P[q]});
+  if(sk&&dr){if(P[sk]==null)miss.push(KL[sk]+': цена не настроена');else ext+=dr*P[sk]}
+  let top=0,wl=0;const tq=k.dep<=P.kTb?'kTop1':'kTop2';
+  if(lowW){if(P[tq]==null)miss.push(KL[tq]+': цена не настроена');else top=lowW/1000*k.dep/1000*P[tq]}
+  if(k.wall>0){if(P.kSh==null||!P.kShL)miss.push('Стеновая панель: цена не настроена');else wl=Math.ceil(k.wall/P.kShL)*P.kSh}
+  if(P.kAsm==null||P.kAp==null)miss.push('Сборка кухни: цена не настроена');
+  if(e.length||miss.length)return{e,miss};
+  const pre=man+ext+top+wl+hw,asm=Math.max(P.kAsm,pre*P.kAp);
+  return{e,miss,man,ext,top:top+wl,hw,asm,total:pre+asm,info:`Участков: ${k.runs.length}, ширина: ${tw} мм, верх. фасадов: ${nU}${nA?', антресоль: '+nA:''}, петель: ${hn}, ящиков: ${dr}`};
+}
+function kupd(){
+  last=kcalc();const r=last,b=$('priceBox');$('bV2').textContent='Модуль';$('bV2').className=s.view==='2d'?'on':'';$('bV3').className=s.view==='3d'?'on':'';$('bVd').className=s.view==='dev'?'on':'';$('bFas').textContent='Фасад: '+(s.facade?'есть':'убран');$('bFas').className=s.facade?'on':'';$('ctl3d').classList.toggle('hide',s.view!=='3d');kdraw();
+  if(r.e.length)return b.innerHTML=`<div class="msg">${r.e.join('<br>')}</div>`;
+  if(r.miss.length)return b.innerHTML=`<div class="msg">${r.miss.join('<br>')}. Задайте цену в окне «Прайс».</div>`;
+  b.innerHTML=`<div style="margin-top:12px">${[['Изготовление',r.man],['Модули и допы',r.ext],['Столешница и стен. панель',r.top],['Фурнитура',r.hw],['Сборка',r.asm]].map(([t,v])=>`<div class="row"><span>${t}</span><b>${fmt(v)}</b></div>`).join('')}</div><div class="tot"><small>ЦЕНА КУХНИ</small><strong>${fmt(r.total)}</strong><small>${r.info}</small></div><div class="msg ok">Расчёт по листу «Прайс». Перед продажей сверьте с Excel.</div>`;
+}
+function kadd(){if(last.e.length||last.miss.length||!last.total){say('Сначала исправьте замечания под рисунком');return}items.push({id:sid++,t:`Кухня ${KSH[k.shape]}, ПВХ, ${FIN.pvc[k.fin]}`,info:last.info,r:last});renderItems()}
+function kvOv(x,y,w,h){const r=Math.min(3,w*.03+1);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2b3138" stroke="#1d2530"/>`+[.2,.4,.6,.8].map(u=>`<circle cx="${x+w*u}" cy="${y+h*.12}" r="${r}" fill="#cfd6dc"/>`).join('')+`<rect x="${x+w*.1}" y="${y+h*.26}" width="${w*.8}" height="${h*.62}" fill="#7e8a96" stroke="#1d2530"/><rect x="${x+w*.15}" y="${y+h*.2}" width="${w*.7}" height="3" rx="1.5" fill="#e6e9ec"/>`}
+function kvMw(x,y,w,h){const r=Math.min(3,w*.03+1);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2b3138" stroke="#1d2530"/><rect x="${x+w*.07}" y="${y+h*.12}" width="${w*.62}" height="${h*.76}" fill="#7e8a96" stroke="#1d2530"/><rect x="${x+w*.75}" y="${y+h*.14}" width="${w*.18}" height="${h*.16}" fill="#9fe3b0"/>`+[.5,.65,.8].map(u=>`<circle cx="${x+w*.84}" cy="${y+h*u}" r="${r}" fill="#cfd6dc"/>`).join('')}
+function kfront(r,sc,ox,oy){
+  let v='';const H=k.H,f=s.cFac,cb=s.cBody,g=k.hs==='g',fo=s.facade,Y=mm=>oy-mm*sc,
+  Q=(a,b,w,h,fl,st)=>`<rect x="${a}" y="${b}" width="${w}" height="${h}" fill="${fl}" stroke="${st||'#6b5a48'}" stroke-width="1.2"/>`,
+  T=(a,b,t)=>`<text x="${a}" y="${b}" text-anchor="middle" font-size="11" fill="#1d2530">${t}</text>`,
+  HV=(x,y1,y2)=>g?'':`<rect x="${x-2}" y="${y1}" width="4" height="${Math.max(8,y2-y1)}" rx="2" fill="#1d2530"/>`,
+  HH=(x,w,y)=>g?'':`<rect x="${x-w/2}" y="${y-2}" width="${w}" height="4" rx="2" fill="#1d2530"/>`,
+  GS=(x,y,w)=>g?`<rect x="${x}" y="${y}" width="${w}" height="4" fill="#1d2530"/>`:'';
+  const mod=(m,x,w)=>{
+    const t=m.t,hm=kh(m),m0=kb(m),isU=t==='up'||t==='ucor';let o='';
+    if(t==='fr'){const h=Math.min(H,1850)*sc;return Q(x,oy-h,w,h,'#cfd6dc')+T(x+w/2,oy-h/2,'Холодильник')}
+    if(!isU)o+=Q(x,Y(100),w,100*sc,f);
+    if(m.top==='dw'||m.top==='fr'){const fr=m.top==='fr';o+=Q(x,Y(m0+hm),w,hm*sc,fr?'#cfd6dc':f)+T(x+w/2,Y(m0+hm/2),fr?'Холодильник':'Посудомойка')+(fr?'':GS(x,Y(m0+hm),w)+HH(x+w/2,Math.min(60,w*.4),Y(m0+hm)+12))}
+    else{
+      o+=Q(x,Y(m0+hm),w,hm*sc,cb);
+      if(!fo)m.sh.forEach(y=>o+=`<line x1="${x+2}" y1="${Y(m0+y)}" x2="${x+w-2}" y2="${Y(m0+y)}" stroke="#1d2530" stroke-width="2"/>`);
+      m.dr.forEach(d=>{const yt=Y(m0+d.b+d.h);o+=Q(x+2,yt,w-4,d.h*sc,f)+GS(x+2,yt,w-4)+HH(x+w/2,Math.min(60,w*.4),yt+Math.min(14,d.h*sc/2))});
+      if(!fo)caps(m.dr,hm).forEach(y=>o+=`<rect x="${x+1}" y="${Y(m0+y)-3}" width="${w-2}" height="4" fill="#1d2530"/>`);
+      m.ap.forEach(d=>{const yt=Y(m0+d.b+d.h),hh=d.h*sc,sh=yy=>`<line x1="${x}" y1="${yy}" x2="${x+w}" y2="${yy}" stroke="#1d2530" stroke-width="3"/>`;o+=(d.k==='ov'?kvOv:kvMw)(x+2,yt,w-4,hh)+(d.b>0?sh(Y(m0+d.b)):'')+(d.b+d.h<hm?sh(yt):'')});
+      if(fo){const nf=knf(m),lw=w/nf;kzones(m,hm).forEach(([a,b])=>{const yt=Y(m0+b),hh=(b-a)*sc;for(let i=0;i<nf;i++){const lx=x+i*lw,hx=nf===2&&i===1?lx+8:lx+lw-8,len=Math.max(16,120*sc);o+=Q(lx+1,yt,lw-2,hh,f);if(isU)o+=GS(lx+1,yt+hh-4,lw-2)+HV(hx,yt+hh-6-len,yt+hh-6);else if(t==='tall')o+=GS(lx+1,yt,lw-2)+HV(hx,yt+hh/2-len/2,yt+hh/2+len/2);else o+=GS(lx+1,yt,lw-2)+HV(hx,yt+6,yt+6+len)}})}
+    }
+    if(t==='low'||t==='cor'){
+      o+=Q(x-2,Y(860),w+4,40*sc,'url(#mT)','#4a525a');
+      if(m.top==='sink')o+=`<rect x="${x+w*.1}" y="${Y(860)-6}" width="${w*.8}" height="6" rx="2" fill="#b9c0c7" stroke="#6b747c"/><rect x="${x+w*.2}" y="${Y(860)-6}" width="${w*.6}" height="3" fill="#8d969e"/><path d="M${x+w/2} ${Y(860)-6}v-24q0-12 14-12v7" stroke="#6b747c" fill="none" stroke-width="3"/>`;
+      if(m.top==='hob')o+=`<rect x="${x+w*.08}" y="${Y(860)-7}" width="${w*.84}" height="7" rx="2" fill="#1d2530"/>`+[0,1].map(i=>`<ellipse cx="${x+w*(.28+.44*i)}" cy="${Y(860)-7}" rx="${w*.14}" ry="2.5" fill="none" stroke="#e6e9ec" stroke-width="2"/>`).join('');
+    }
+    if(isU&&m.an){const ay=Y(H+m.anh);o+=Q(x,ay,w,m.anh*sc,f)+(knf(m)===2?`<line x1="${x+w/2}" y1="${ay}" x2="${x+w/2}" y2="${Y(H)}" stroke="#6b5a48"/>`:'')+GS(x,Y(H)-4,w)+HH(x+w/2,Math.min(60,w*.4),Y(H)-8)}
+    if(m.id===k.sel){const y1=isU?Y(m0+hm):t==='tall'?Y(H):Y(860);o+=`<rect x="${x-3}" y="${y1-3}" width="${w+6}" height="${(isU?hm:t==='tall'?H:860)*sc+6}" fill="none" stroke="#d33" stroke-width="2" stroke-dasharray="6 3"/>`}
+    return o;
+  };
+  let x=ox;r.low.forEach(m=>{v+=`<g data-m="${m.id}">${mod(m,x,m.w*sc)}${s.tp2&&r.up.includes(m)?`<rect x="${x}" y="${oy-(k.H+(m.an?m.anh:0)+100)*sc}" width="${m.w*sc}" height="${100*sc}" fill="${s.cFac}" stroke="#6b5a48"/>`:''}${m.hood?`<path d="M${x} ${oy-kb(m)*sc}h${m.w*sc}l4 ${60*sc}h${-m.w*sc-8}z" fill="#b9c0c7" stroke="#4a525a"/>`:''}</g>`;x+=m.w*sc});x=ox;r.up.forEach(m=>{x+=(m.off||0)*sc;v+=`<g data-m="${m.id}">${mod(m,x,m.w*sc)}</g>`;x+=m.w*sc});return v;
+}
+function kdraw(){
+  if(s.view==='3d')return k3d();
+  const H=k.H+kAnX();let v='';
+  if(s.view==='dev'){
+    const c=k.runs[0],Rr=k.runs[1]||null,Lf=k.shape==='u'?k.runs[2]:null,Wc=kext(c),wl=Lf?kext(Lf):0,wr=Rr?kext(Rr):0,b=.2,sc=Math.min(580/Math.max(1,Wc+.7*(wl+wr)),360/(H+b*Math.max(wl,wr))),oy=H*sc+18+b*Math.max(wl,wr)*sc,ox=(640-(Wc+.7*(wl+wr))*sc)/2,cx=ox+.7*wl*sc;
+    if(Lf)v+=`<g transform="translate(${ox},${-b*wl*sc}) matrix(.7,${b},0,1,0,0)">${kfront(Lf,sc,0,oy)}</g>`;
+    v+=kfront(c,sc,cx,oy);
+    if(Rr)v+=`<g transform="translate(${cx+Wc*sc},0) matrix(.7,${-b},0,1,0,0)">${kfront(Rr,sc,0,oy)}</g>`;
+    v+=`<text x="320" y="400" text-anchor="middle" font-size="12" fill="#5c6b7a">Развёртка: центр — участок 1</text>`;
+  }else{
+    const r=k.runs[k.act],W=kext(r),sc=Math.min(560/Math.max(1,W),330/H),oy=H*sc+18;
+    v=kfront(r,sc,(640-W*sc)/2,oy)+`<line x1="10" y1="${oy}" x2="630" y2="${oy}" stroke="#1d2530" stroke-width="2"/><text x="320" y="${oy+22}" text-anchor="middle" font-size="14" fill="#0d7377" font-weight="600">Участок ${k.act+1}: ${W} мм</text>`;
+  }
+  $('svg').innerHTML=`<svg viewBox="0 0 640 410" role="img" aria-label="Эскиз кухни">${v}</svg>`;
+}
+function k3d(){
+  const real=s,Wc=Math.max(300,kext(k.runs[0])),sd=Math.max(0,...k.runs.slice(1).map(kext)),H=k.H,cf=s.cFac,cb=s.cBody,fo=s.facade,gl=k.hs==='g',DK='#2a2e33';
+  window.KB=(B,bx,gg)=>{
+    B.length=0;const x0=gg.x0,z0=gg.z0;
+    const mod3=(m,a,b,mp)=>{
+      const t=m.t,hm=kh(m),m0=kb(m),isU=t==='up'||t==='ucor',D=isU?350:600,bb=(y1,y2,d1,d2,c,a1,b1)=>mp(a1==null?a:a1,b1==null?b:b1,y1,y2,d1,d2,c),cn=(a+b)/2;
+      if(t==='fr'){bb(0,Math.min(H,1850),0,600,'#cfd6dc');return}
+      if(!isU){bb(0,100,D-20,D,cf);bb(0,100,0,D-20,cb,a,a+18);bb(0,100,0,D-20,cb,b-18,b)}
+      if(m.top==='dw'||m.top==='fr'){bb(m0,m0+hm,0,D,m.top==='fr'?'#cfd6dc':cf);if(m.top==='dw'){if(gl)bb(m0+hm-20,m0+hm-8,D,D+4,DK);else bb(m0+hm-40,m0+hm-32,D,D+14,DK,cn-60,cn+60)}}
+      else{
+        bb(m0,m0+hm,0,6,cb);bb(m0,m0+hm,0,D-20,cb,a,a+18);bb(m0,m0+hm,0,D-20,cb,b-18,b);bb(m0,m0+18,0,D-20,cb);bb(m0+hm-18,m0+hm,0,D-20,cb);
+        [...m.sh,...caps(m.dr,hm)].forEach(y=>bb(m0+y,m0+y+18,6,D-22,cb));
+        m.dr.forEach(d=>{const y1=m0+d.b+1,y2=m0+d.b+d.h-1;bb(y1,y2,6,D-20,'#e6e6e2');bb(y1,y2,D-20,D,cf);if(gl)bb(y2-16,y2-4,D,D+4,DK);else bb((y1+y2)/2-4,(y1+y2)/2+4,D,D+14,DK,cn-60,cn+60)});
+        m.ap.forEach(d=>{const y1=m0+d.b+1,y2=m0+d.b+d.h-1,hh=y2-y1,q=b-a;bb(y1,y2,D-20,D,DK);if(d.k==='ov'){bb(y1+hh*.12,y1+hh*.75,D,D+3,'#7e8a96',a+q*.1,b-q*.1);bb(y1+hh*.8,y1+hh*.86,D+3,D+17,'#cfd6dc',a+q*.15,b-q*.15)}else{bb(y1+hh*.12,y1+hh*.88,D,D+3,'#7e8a96',a+q*.08,a+q*.68);bb(y1+hh*.7,y1+hh*.85,D,D+3,'#9fe3b0',a+q*.74,b-q*.08)}if(d.b>=18)bb(m0+d.b-18,m0+d.b,6,D-22,cb);if(d.b+d.h+18<=hm)bb(m0+d.b+d.h,m0+d.b+d.h+18,6,D-22,cb)});
+        if(fo){const nf=knf(m),lw=(b-a)/nf;kzones(m,hm).forEach(([fa,fb])=>{const y1=m0+fa+1,y2=m0+fb-1;for(let i=0;i<nf;i++){const l1=a+i*lw+1,l2=a+(i+1)*lw-1,hx=nf===2&&i===1?l1+10:l2-10;bb(y1,y2,D-20,D,cf,l1,l2);if(gl)bb(isU?y1:y2-16,isU?y1+12:y2-4,D,D+4,DK,l1,l2);else if(isU)bb(y1+20,y1+140,D,D+14,DK,hx-5,hx+5);else if(t==='tall')bb((y1+y2)/2-60,(y1+y2)/2+60,D,D+14,DK,hx-5,hx+5);else bb(y2-140,y2-20,D,D+14,DK,hx-5,hx+5)}})}
+      }
+      if(t==='low'||t==='cor'){bb(820,860,0,640,k.tc);if(k.wp)bb(860,1460,0,8,k.pc);const q=b-a;if(m.top==='hob'){bb(860,866,100,500,DK,a+q*.08,b-q*.08);[.27,.73].forEach(u=>[220,380].forEach(dd=>bb(866,869,dd-45,dd+45,'#cfd6dc',a+q*u-Math.min(45,q*.12),a+q*u+Math.min(45,q*.12))))}if(m.top==='sink'){bb(860,866,100,500,'#b9c0c7',a+q*.1,b-q*.1);bb(866,868,160,440,'#8d969e',a+q*.2,b-q*.2);bb(866,990,90,110,'#6b747c',a+q/2-6,a+q/2+6);bb(978,990,90,260,'#6b747c',a+q/2-6,a+q/2+6)}}
+      if(m.hood)bb(m0-60,m0,0,D+40,'#b9c0c7');if(s.tp2&&isU){const t0=H+(m.an?m.anh:0);bb(t0,t0+100,330,350,cf)}if(m._vs){const y0=isU?m0:0,y1=m0+hm+(isU&&m.an?m.anh:0);if(m._vs&1)bb(y0,y1,0,D-20,cf,a-3,a);if(m._vs&2)bb(y0,y1,0,D-20,cf,b,b+3)}if(isU&&m.an){bb(H,H+m.anh,0,350,cf);if(gl)bb(H,H+12,350,354,DK);else bb(H+10,H+18,350,364,DK,cn-60,cn+60)};
+    };
+    const run=(r,mp,st)=>{let p=st;r.low.forEach(m=>{mod3(m,p+1,p+m.w-1,mp);p+=m.w});p=st;r.up.forEach(m=>{p+=m.off||0;mod3(m,p+1,p+m.w-1,mp);p+=m.w})};
+    run(k.runs[0],(a,b,y1,y2,d1,d2,c)=>bx(x0+a,x0+b,y1,y2,z0+d1,z0+d2,c),0);
+    if(k.runs[1])run(k.runs[1],(a,b,y1,y2,d1,d2,c)=>bx(-x0-d2,-x0-d1,y1,y2,z0+a,z0+b,c),600);
+    if(k.shape==='u'&&k.runs[2])run(k.runs[2],(a,b,y1,y2,d1,d2,c)=>bx(x0+d1,x0+d2,y1,y2,z0+a,z0+b,c),600);
+  };
+  s={...real,w:Wc,h:H+kAnX(),d:600+sd,plinth:100,secs:[{w:Wc,sh:[],rd:[],dr:[]}],facade:true,led:0};
+  try{draw3d()}finally{s=real;window.KB=null}
+}
+
+/* ===== BEDS / TABLES / TUMBAS — logic preserved, visual polish in draw ===== */
+const BT=['Обычная','С подъёмным механизмом','С ящиками в основании','Подиум','Двухъярусная','Кровать-чердак'],HDN=['Без изголовья','Обычное (ЛДСП/МДФ)','Мягкое'];
+let bd={sp:1,ty:0,w:900,l:2000,fh:350,dn:2,pm:300,uh:1500,hd:0,hH:1000};
+function bgeo(){const T=bd.ty,hd=T>3?0:bd.hd,pm=T===3?bd.pm:0,lad=T>3?40:0,hp=hd===2?90:hd?40:0,hh=hd?bd.hH:0,up=T>3?bd.uh+400:0,base=T===5?0:bd.fh+200;return{T,hd,pm,lad,hp,hh,fw:bd.w+2*pm,fl:bd.l+pm+lad,top:Math.max(hh,up,base,300)}}
+function bui(){const nn=(q,l)=>`<div class="f"><label>${l}</label><input type="number" min="0" value="${bd[q]}" onchange="bS('${q}',this.value)"></div>`,sl=(q,l,a)=>`<div class="f"><label>${l}</label><select onchange="bS('${q}',this.value)">${kO(a,bd[q])}</select></div>`,T=bd.ty;$('bForm').innerHTML=sl('sp','Спальных мест',[[1,'Одно (одинарная)'],[2,'Два (двойная)']])+sl('ty','Конструкция',BT.map((x,i)=>[i,x]))+nn('w','Ширина спального места, мм')+nn('l','Длина спального места, мм')+(T===5?'':nn('fh','Высота основания от пола, мм'))+(T===2?nn('dn','Ящиков, шт'):'')+(T===3?nn('pm','Поле подиума вокруг кровати, мм'):'')+(T>3?nn('uh',T===4?'Высота верхнего яруса от пола, мм':'Высота спального места от пола, мм'):'')+(T<4?sl('hd','Изголовье',HDN.map((x,i)=>[i,x]))+(bd.hd?nn('hH','Высота изголовья от пола, мм'):''):'');colorUI()}
+function bS(q,v){bd[q]=Number(v)||0;if(q==='sp')bd.w=bd.sp===2?1600:900;bui();upd()}
+function bcalc(){const e=[],miss=[],g=bgeo(),T=g.T,P=R;if(bd.w<600||bd.w>2400)e.push('Ширина спального места от 600 до 2400 мм');if(bd.l<1000||bd.l>2500)e.push('Длина спального места от 1000 до 2500 мм');if(T!==5&&(bd.fh<50||bd.fh>800))e.push('Высота основания от 50 до 800 мм');if(g.hd&&(bd.hH<bd.fh+250||bd.hH>2500))e.push('Высота изголовья: от высоты основания + 250 мм до 2500 мм');if(T===2&&(bd.dn<1||bd.dn>8))e.push('Ящиков от 1 до 8');if(T===2&&bd.fh<250)e.push('Для ящиков высота основания от 250 мм');if(T===3&&(bd.pm<0||bd.pm>1000))e.push('Поле подиума от 0 до 1000 мм');if(T===4&&(bd.uh-bd.fh<1000||bd.uh>2000))e.push('Верхний ярус: от высоты основания + 1000 мм до 2000 мм');if(T===5&&(bd.uh<1000||bd.uh>2000))e.push('Высота спального места от 1000 до 2000 мм');const kt='bdT'+T,kh='bdH'+g.hd;if(P[kt]==null||P[kt]==='')miss.push('Цена не настроена: '+L[kt]);if(g.hd&&(P[kh]==null||P[kh]===''))miss.push('Цена не настроена: '+L[kh]);const info=`${bd.w}×${bd.l} мм, ${BT[T].toLowerCase()}`+(g.hd?', изголовье: '+HDN[g.hd].toLowerCase():'')+(T===2?`, ящиков: ${bd.dn}`:'');const total=e.length||miss.length?0:P[kt]+(g.hd?P[kh]:0);return{e,miss,total,info}}
+function bupd(){last=bcalc();const r=last,p=$('priceBox');$('bV2').className=s.view==='2d'?'on':'';$('bV3').className=s.view==='3d'?'on':'';$('ctl3d').classList.toggle('hide',s.view!=='3d');bdraw();if(r.e.length){p.innerHTML=`<div class="msg">${r.e.join('<br>')}</div>`;return}p.innerHTML=r.miss.length?`<div class="msg">${r.miss.join('<br>')}. Задайте цену в окне «Прайс». Без цены кровать можно добавить в заказ, но в итог она не войдёт.</div><div class="tot"><small>КРОВАТЬ</small><strong>цена не настроена</strong><small>${r.info}</small></div>`:`<div class="tot"><small>ЦЕНА КРОВАТИ</small><strong>${fmt(r.total)}</strong><small>${r.info}</small></div>`}
+function badd(){if(last.e.length){say('Сначала исправьте замечания под рисунком');return}items.push({id:sid++,t:`Кровать ${bd.w}×${bd.l}, ${BT[bd.ty].toLowerCase()}`,info:last.info,r:last.miss.length?{...last,total:0,np:1}:last});renderItems()}
+function bdraw(){if(s.view==='3d')return b3d();const g=bgeo(),W=bd.w,ln=bd.l,T=g.T,fh=bd.fh,uh=bd.uh,cb=s.cBody,cf=s.cFac,M='#f1efe9',SF='#9a8b78',sc=Math.min(580/g.fl,170/g.top,135/g.fw),ox=(640-g.fl*sc)/2,yb=190,y0=228,X=m=>ox+m*sc,Y=m=>yb-m*sc,Q=(x,y,w,h,f,st)=>`<rect x="${X(x)}" y="${Y(y+h)}" width="${w*sc}" height="${h*sc}" fill="${f}" stroke="${st||'#1d2530'}" stroke-width="1.2"/>`,P=(x,y,w,h,f,st)=>`<rect x="${X(x)}" y="${y0+y*sc}" width="${w*sc}" height="${h*sc}" fill="${f}" stroke="${st||'#1d2530'}" stroke-width="1.2"/>`;let v='';if(T===3)v+=Q(0,0,ln+g.pm,fh,cb);else if(T!==5)v+=Q(0,0,ln,fh,cb);if(T===2){const n=Math.max(1,bd.dn),w=ln/n;for(let i=0;i<n;i++)v+=Q(i*w+10,20,w-20,Math.max(10,fh-40),cf,'#6b5a48')}if(T!==5)v+=Q(g.hp,fh,ln-g.hp,200,M,'#9aa0a6');if(T>3){v+=Q(0,uh-18,ln,18,cb)+Q(g.hp,uh,ln-g.hp,200,M,'#9aa0a6')+Q(0,uh+200,ln,200,'none','#6b747c')+Q(0,0,40,uh+400,cb)+Q(ln-40,0,40,uh+400,cb)+Q(ln,0,40,uh,'none','#6b747c');for(let y=300;y<uh-100;y+=250)v+=`<line x1="${X(ln)}" y1="${Y(y)}" x2="${X(ln+40)}" y2="${Y(y)}" stroke="#6b747c" stroke-width="2"/>`}if(g.hd)v+=Q(0,0,g.hp,g.hh,g.hd===2?SF:cf,'#6b5a48');if(T===3)v+=P(0,0,ln+g.pm,g.fw,cb);v+=P(0,g.pm,ln,W,M,'#9aa0a6');if(g.hd)v+=P(0,g.pm,g.hp,W,g.hd===2?SF:cf,'#6b5a48');if(T>3)v+=P(ln,g.pm+W/2-150,40,300,'none','#6b747c');v+=`<text x="8" y="14" font-size="12" fill="#5c6b7a">Вид сбоку</text><text x="8" y="222" font-size="12" fill="#5c6b7a">Вид сверху</text><text x="320" y="396" text-anchor="middle" font-size="13" fill="#0d7377" font-weight="600">${BT[T]}: ${W}×${ln} мм, высота ${g.top} мм</text>`;$('svg').innerHTML=`<svg viewBox="0 0 640 410" role="img" aria-label="Эскиз кровати">${v}</svg>`}
+function b3d(){const real=s,g=bgeo(),W=bd.w,ln=bd.l,T=g.T,fh=bd.fh,uh=bd.uh,cb=s.cBody,cf=s.cFac,t=18,M='#f1efe9',SF='#9a8b78';window.KB=(B,bx,gg)=>{B.length=0;const x0=gg.x0,z0=gg.z0,p=g.pm,a=x0+p,e=a+W,zl=z0+ln,zm=z0+g.hp;if(T===3){bx(x0,x0+g.fw,0,fh,z0,zl+p,cb);bx(a,e,fh,fh+200,zm,zl,M)}else if(T!==5){bx(a,a+t,0,fh,z0,zl,cb);bx(e-t,e,0,fh,z0,zl,cb);bx(a,e,0,fh,zl-t,zl,cb);bx(a,e,0,fh,z0,z0+t,cb);bx(a+t,e-t,fh-t,fh,z0,zl,cb);bx(a,e,fh,fh+200,zm,zl,M)}if(T===2){const n=Math.max(1,bd.dn),w=ln/n;for(let i=0;i<n;i++){bx(e-4,e+2,20,fh-20,z0+i*w+10,z0+(i+1)*w-10,cf);bx(e+2,e+14,fh/2-10,fh/2+10,z0+i*w+w/2-60,z0+i*w+w/2+60,'#2a2e33')}}if(g.hd===1)bx(a,e,0,g.hh,z0,z0+40,cf);if(g.hd===2){bx(a,e,0,g.hh,z0,z0+30,cb);bx(a,e,fh,g.hh,z0+30,z0+90,SF)}if(T>3){[[a,z0],[e-40,z0],[a,zl-40],[e-40,zl-40]].forEach(([px,pz])=>bx(px,px+40,0,uh+400,pz,pz+40,cb));bx(a,e,uh-t,uh,z0,zl,cb);bx(a,e,uh,uh+200,zm,zl,M);bx(a,a+t,uh+200,uh+400,z0,zl,cb);bx(e-t,e,uh+200,uh+400,z0,zl,cb);const lx=a+W*.25;bx(lx,lx+30,0,uh,zl,zl+40,cb);bx(lx+250,lx+280,0,uh,zl,zl+40,cb);for(let y=300;y<uh-100;y+=250)bx(lx+30,lx+250,y,y+30,zl,zl+30,cb)}};s={...real,w:g.fw,h:g.top,d:g.fl,plinth:1,kind:'bed',secs:[{w:g.fw,sh:[],rd:[],dr:[]}],facade:false,led:0};try{draw3d()}finally{s=real;window.KB=null}}
+
+const TBN=['Кухонный','Обеденный','Рабочий','Компьютерный','Журнальный','Туалетный'],TBD=[[1200,700,750],[1600,900,750],[1400,700,750],[1400,600,750],[1000,600,450],[1000,450,750]],SHN=['Прямоугольная','Круглая','Овальная'];
+let td={ty:0,sh:0,w:1200,d:700,h:750,th:30,lg:0,dn:0,pd:0,ex:0,mr:0};
+function tg(){const w=Math.max(td.w,300),d=Math.max(td.sh===1?w:td.d,200),h=Math.max(td.h,300),mr=td.ty===5&&td.mr;return{w,d,h,mr,top:h+(mr?850:0)}}
+function tui(){const nn=(q,l)=>`<div class="f"><label>${l}</label><input type="number" min="0" value="${td[q]}" onchange="tS('${q}',this.value)"></div>`,sl=(q,l,a)=>`<div class="f"><label>${l}</label><select onchange="tS('${q}',this.value)">${kO(a,td[q])}</select></div>`,T=td.ty;$('tForm').innerHTML=sl('ty','Вид стола',TBN.map((x,i)=>[i,x]))+sl('sh','Форма столешницы',SHN.map((x,i)=>[i,x]))+nn('w',td.sh===1?'Диаметр, мм':'Ширина, мм')+(td.sh===1?'':nn('d','Глубина, мм'))+nn('h','Высота, мм')+nn('th','Толщина столешницы, мм')+sl('lg','Опоры',[[0,'Ножки'],[1,'Боковые щиты'],[2,'Центральная опора']])+(td.sh===0?nn('dn','Ящиков под столешницей, шт')+nn('pd','Тумб, шт (0–2)'):'')+(T<2?sl('ex','Раскладной',[[0,'Нет'],[1,'Да']]):'')+(T===5?sl('mr','Зеркало',[[0,'Нет'],[1,'Да']]):'');colorUI()}
+function tS(q,v){td[q]=Number(v)||0;if(q==='ty'){[td.w,td.d,td.h]=TBD[td.ty];if(td.ty>1)td.ex=0;if(td.ty!==5)td.mr=0}if(q==='sh'&&td.sh!==0){td.dn=0;td.pd=0}tui();upd()}
+function tcalc(){const e=[],miss=[],T=td.ty,P=R,g=tg();if(td.sh===1?(td.w<400||td.w>1800):(td.w<300||td.w>3500))e.push(td.sh===1?'Диаметр от 400 до 1800 мм':'Ширина от 300 до 3500 мм');if(td.sh!==1&&(td.d<300||td.d>1200))e.push('Глубина от 300 до 1200 мм');if(td.h<300||td.h>1100)e.push('Высота от 300 до 1100 мм');if(td.th<16||td.th>60)e.push('Толщина столешницы от 16 до 60 мм');if(td.dn<0||td.dn>4)e.push('Ящиков от 0 до 4');if(td.pd<0||td.pd>2)e.push('Тумб от 0 до 2');if(td.sh===0&&td.pd*400+300>td.w)e.push('Для такого числа тумб нужна большая ширина');const kt='tbT'+T,need=[[kt,1],['tbDr',td.dn>0],['tbPd',td.pd>0],['tbMr',g.mr],['tbEx',td.ex&&T<2]];need.forEach(([k,c])=>{if(c&&(P[k]==null||P[k]===''))miss.push('Цена не настроена: '+L[k])});const info=`${td.w}×${g.d}×${td.h} мм, ${TBN[T].toLowerCase()}, ${SHN[td.sh].toLowerCase()}`+(td.dn?`, ящиков: ${td.dn}`:'')+(td.pd?`, тумб: ${td.pd}`:'')+(td.ex&&T<2?', раскладной':'')+(g.mr?', зеркало':'');const total=e.length||miss.length?0:P[kt]+td.dn*(P.tbDr||0)+td.pd*(P.tbPd||0)+(g.mr?P.tbMr:0)+(td.ex&&T<2?P.tbEx:0);return{e,miss,total,info}}
+function tupd(){last=tcalc();const r=last,p=$('priceBox');$('bV2').className=s.view==='2d'?'on':'';$('bV3').className=s.view==='3d'?'on':'';$('ctl3d').classList.toggle('hide',s.view!=='3d');tdraw();if(r.e.length){p.innerHTML=`<div class="msg">${r.e.join('<br>')}</div>`;return}p.innerHTML=r.miss.length?`<div class="msg">${r.miss.join('<br>')}. Задайте цену в окне «Прайс». Без цены стол можно добавить в заказ, но в итог он не войдёт.</div><div class="tot"><small>СТОЛ</small><strong>цена не настроена</strong><small>${r.info}</small></div>`:`<div class="tot"><small>ЦЕНА СТОЛА</small><strong>${fmt(r.total)}</strong><small>${r.info}</small></div>`}
+function tadd(){if(last.e.length){say('Сначала исправьте замечания под рисунком');return}items.push({id:sid++,t:`Стол ${TBN[td.ty].toLowerCase()} ${td.w}×${tg().d}`,info:last.info,r:last.miss.length?{...last,total:0,np:1}:last});renderItems()}
+function tdraw(){if(s.view==='3d')return t3d();const g=tg(),{w,d,h}=g,th=td.th,cb=s.cBody,cf=s.cFac,sc=Math.min(580/w,170/g.top,135/d),ox=(640-w*sc)/2,yb=190,y0=228,X=m=>ox+m*sc,Y=m=>yb-m*sc,Q=(x,y,a,b,f,st)=>`<rect x="${X(x)}" y="${Y(y+b)}" width="${a*sc}" height="${b*sc}" fill="${f}" stroke="${st||'#1d2530'}" stroke-width="1.2"/>`,hu=h-th,pd=td.pd,rd=td.sh!==0;let v='',sp=pd?0:td.lg;if(g.mr)v+=Q(w/2-Math.min(300,w/2-50),h+150,Math.min(600,w-100),700,'#cfe3ec','#6b747c');if(pd>0){v+=Q(w-400,0,400,hu,cb);for(let j=0;j<3;j++)v+=Q(w-396,j*hu/3+4,392,hu/3-8,cf,'#6b5a48');if(pd===2){v+=Q(0,0,400,hu,cb);for(let j=0;j<3;j++)v+=Q(4,j*hu/3+4,392,hu/3-8,cf,'#6b5a48')}else v+=Q(40,0,50,hu,cb)}else if(sp===0)v+=Q(40,0,50,hu,cb)+Q(w-90,0,50,hu,cb);else if(sp===1)v+=Q(rd?w*.25:0,0,18,hu,cb)+Q(rd?w*.75-18:w-18,0,18,hu,cb);else v+=Q(w/2-50,0,100,hu,cb)+Q(w/2-250,0,500,30,cb);if(td.dn>0&&!rd){const cw=(w-(pd?400*pd:0))/td.dn,x1=pd===2?400:0;for(let i=0;i<td.dn;i++)v+=Q(x1+i*cw+10,hu-130,cw-20,120,cf,'#6b5a48')}v+=Q(0,hu,w,th,cf,'#6b5a48');v+=td.sh===0?`<rect x="${X(0)}" y="${y0}" width="${w*sc}" height="${d*sc}" fill="${cf}" stroke="#6b5a48" stroke-width="1.2"/>`:`<ellipse cx="${X(w/2)}" cy="${y0+d*sc/2}" rx="${w*sc/2}" ry="${d*sc/2}" fill="${cf}" stroke="#6b5a48" stroke-width="1.2"/>`;v+=`<text x="8" y="14" font-size="12" fill="#5c6b7a">Вид спереди</text><text x="8" y="222" font-size="12" fill="#5c6b7a">Вид сверху</text><text x="320" y="396" text-anchor="middle" font-size="13" fill="#0d7377" font-weight="600">${TBN[td.ty]} стол: ${w}×${d}×${h} мм</text>`;$('svg').innerHTML=`<svg viewBox="0 0 640 410" role="img" aria-label="Эскиз стола">${v}</svg>`}
+function t3d(){const real=s,g=tg(),{w,d,h}=g,th=td.th,cb=s.cBody,cf=s.cFac,hu=h-th,pd=td.pd,rd=td.sh!==0,sp=pd?0:td.lg;window.KB=(B,bx,gg)=>{B.length=0;const x0=gg.x0,z0=gg.z0,x1=x0+w,z1=z0+d,cx=x0+w/2,cz=z0+d/2,a=w/2,b=d/2;if(rd){const N=12;for(let i=0;i<N;i++){const zc=-b+(i+.5)*2*b/N,hf=a*Math.sqrt(Math.max(0,1-(zc/b)*(zc/b)));bx(cx-hf,cx+hf,hu,h,z0+i*2*b/N,z0+(i+1)*2*b/N,cf)}}else bx(x0,x1,hu,h,z0,z1,cf);if(pd>0){const tb=(l,r)=>{bx(l,r,0,hu,z0,z1-18,cb);for(let j=0;j<3;j++){const y=j*hu/3;bx(l+3,r-3,y+4,y+hu/3-4,z1-18,z1,cf);bx((l+r)/2-60,(l+r)/2+60,y+hu/6-5,y+hu/6+5,z1,z1+12,'#2a2e33')}};tb(x1-400,x1);if(pd===2)tb(x0,x0+400);else{bx(x0+40,x0+90,0,hu,z0+40,z0+90,cb);bx(x0+40,x0+90,0,hu,z1-90,z1-40,cb)}}else if(sp===0){const px=rd?a*.6:a-65,pz=rd?b*.6:b-65;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>bx(cx+i*px-25,cx+i*px+25,0,hu,cz+j*pz-25,cz+j*pz+25,cb))}else if(sp===1){const l=rd?a*.5:a-9,zz=rd?b*.5:b-30;[-1,1].forEach(i=>bx(cx+i*l-9,cx+i*l+9,0,hu,cz-zz,cz+zz,cb))}else{bx(cx-50,cx+50,30,hu,cz-50,cz+50,cb);bx(cx-250,cx+250,0,30,cz-150,cz+150,cb)}if(td.dn>0&&!rd){const l=pd===2?x0+400:x0,r=pd?x1-400:x1,cw=(r-l)/td.dn;bx(l,r,hu-140,hu,z0,z1-18,cb);for(let i=0;i<td.dn;i++){bx(l+i*cw+5,l+(i+1)*cw-5,hu-130,hu-10,z1-18,z1,cf);bx(l+i*cw+cw/2-50,l+i*cw+cw/2+50,hu-75,hu-65,z1,z1+12,'#2a2e33')}}if(g.mr)bx(cx-Math.min(300,a-50),cx+Math.min(300,a-50),h+150,h+850,z0,z0+10,'#cfe3ec')};s={...real,w,h:g.top,d,plinth:1,kind:'tb',secs:[{w,sh:[],rd:[],dr:[]}],facade:false,led:0};try{draw3d()}finally{s=real;window.KB=null}}
+
+const TQN=['Стеллаж','Комод','Прикроватная тумба','Обувница','Консоль','Навесная полка','Тумба под раковину'],SUBO=[['tv','ТВ-тумба'],...TQN.map((x,i)=>['ts'+i,x])],TQD=[[800,1800,350,0,80,2,0,4,0,1],[1000,850,450,1,120,1,4,0,0,1],[450,500,400,1,150,1,2,0,0,1],[800,1100,300,0,80,1,0,3,1,1],[1200,800,350,1,200,1,1,0,0,1],[1000,40,250,2,1400,1,0,0,0,0],[800,850,480,1,120,1,0,0,1,1]],BSN=['Цоколь','Ножки','Подвесная (на стене)'];
+let sub4='tv',tq={ty:0,w:800,h:1800,d:350,bk:0,bh:80,cols:2,rows:0,shv:4,dr:0,bak:1,sk:0};
+function tqDef(T){tq.ty=T;[tq.w,tq.h,tq.d,tq.bk,tq.bh,tq.cols,tq.rows,tq.shv,tq.dr,tq.bak]=TQD[T];if(T!==6)tq.sk=0}
+function sub4Set(v){if(v==='tv')sub4='tv';else{sub4='ts';tqDef(Number(v.slice(2)))}go(4)}
+function tqui(){const nn=(q,l)=>`<div class="f"><label>${l}</label><input type="number" min="0" value="${tq[q]}" onchange="tqS('${q}',this.value)"></div>`,sl=(q,l,a)=>`<div class="f"><label>${l}</label><select onchange="tqS('${q}',this.value)">${kO(a,tq[q])}</select></div>`,T=tq.ty,pl=T===5,yn=[[0,'Нет'],[1,'Да']];$('sForm').innerHTML=`<div class="f"><label>Вид изделия</label><select onchange="sub4Set(this.value)">${kO(SUBO,'ts'+T)}</select></div>`+nn('w','Ширина, мм')+nn('h',pl?'Толщина полки, мм':'Общая высота, мм')+nn('d','Глубина, мм')+(pl?nn('bh','Высота от пола до полки, мм'):sl('bk','Основание',BSN.map((x,i)=>[i,x]))+nn('bh',tq.bk===2?'Высота подвеса от пола, мм':tq.bk===1?'Высота ножек, мм':'Высота цоколя, мм')+nn('cols','Секций по ширине, шт')+nn('rows','Ящиков в секции, шт')+nn('shv','Полок в секции, шт')+sl('dr','Дверцы',yn)+sl('bak','Задняя стенка',yn))+(T===6?sl('sk','Вырез под раковину',yn):'');colorUI()}
+function tqS(q,v){tq[q]=Number(v)||0;tqui();upd()}
+function tqg(){const pl=tq.ty===5,w=Math.max(tq.w,200),d=Math.max(tq.d,100),ch=pl?Math.max(tq.h,16):Math.max(tq.h-tq.bh,50),bh=pl?tq.bh:Math.min(Math.max(tq.bh,0),Math.max(tq.h-50,0));return{pl,w,d,ch,bh,top:bh+ch}}
+function tqcalc(){const e=[],miss=[],T=tq.ty,P=R,g=tqg(),pl=g.pl;if(tq.w<200||tq.w>2500)e.push('Ширина от 200 до 2500 мм');if(tq.d<100||tq.d>800)e.push('Глубина от 100 до 800 мм');if(pl){if(tq.h<16||tq.h>80)e.push('Толщина полки от 16 до 80 мм');if(tq.bh<300||tq.bh>2300)e.push('Высота от пола до полки от 300 до 2300 мм')}else{if(tq.h<200||tq.h>2500)e.push('Общая высота от 200 до 2500 мм');if(tq.bh<0||tq.bh>tq.h-100)e.push('Высота основания от 0 до (высота − 100) мм');if(tq.cols<1||tq.cols>6)e.push('Секций от 1 до 6');else if(tq.w/tq.cols<150)e.push('Секция уже 150 мм, уменьшите их число');if(tq.rows<0||tq.rows>8)e.push('Ящиков в секции от 0 до 8');else if(tq.rows>0&&g.ch/tq.rows<80)e.push('Ящики ниже 80 мм, уменьшите их число');if(tq.shv<0||tq.shv>10)e.push('Полок в секции от 0 до 10')}const kt='tsT'+T;if(P[kt]==null||P[kt]==='')miss.push('Цена не настроена: '+TQL[kt]);const info=`${tq.w}×${tq.h}×${tq.d} мм, ${TQN[T].toLowerCase()}`+(pl?'':`, ${BSN[tq.bk].toLowerCase()}`+(tq.cols>1?`, секций: ${tq.cols}`:'')+(tq.rows?`, ящиков: ${tq.cols*tq.rows}`:'')+(tq.dr?', с дверцами':'')+(tq.sk?', вырез под раковину':''));return{e,miss,total:e.length||miss.length?0:P[kt],info}}
+function tqupd(){last=tqcalc();const r=last,p=$('priceBox');$('bV2').className=s.view==='2d'?'on':'';$('bV3').className=s.view==='3d'?'on':'';$('ctl3d').classList.toggle('hide',s.view!=='3d');tqdraw();if(r.e.length){p.innerHTML=`<div class="msg">${r.e.join('<br>')}</div>`;return}p.innerHTML=r.miss.length?`<div class="msg">${r.miss.join('<br>')}. Задайте цену в окне «Прайс». Без цены изделие можно добавить в заказ, но в итог оно не войдёт.</div><div class="tot"><small>${TQN[tq.ty].toUpperCase()}</small><strong>цена не настроена</strong><small>${r.info}</small></div>`:`<div class="tot"><small>ЦЕНА ИЗДЕЛИЯ</small><strong>${fmt(r.total)}</strong><small>${r.info}</small></div>`}
+function tqadd(){if(last.e.length){say('Сначала исправьте замечания под рисунком');return}items.push({id:sid++,t:`${TQN[tq.ty]} ${tq.w}×${tq.h}×${tq.d}`,info:last.info,r:last.miss.length?{...last,total:0,np:1}:last});renderItems()}
+function tqdraw(){if(s.view==='3d')return tq3d();const g=tqg(),{pl,w,d,ch,bh,top}=g,cb=s.cBody,cf=s.cFac,sc=Math.min(580/w,170/top,135/d),ox=(640-w*sc)/2,yb=190,y0=228,X=m=>ox+m*sc,Y=m=>yb-m*sc,Q=(x,y,a,b,f,st)=>`<rect x="${X(x)}" y="${Y(y+b)}" width="${a*sc}" height="${b*sc}" fill="${f}" stroke="${st||'#1d2530'}" stroke-width="1.2"/>`,hn=(x,y,a,b)=>`<rect x="${X(x)}" y="${Y(y+b)}" width="${Math.max(2,a*sc)}" height="${Math.max(2,b*sc)}" rx="1" fill="#1d2530"/>`;let v='';if(pl)v+=Q(0,bh,w,ch,cf,'#6b5a48');else{if(tq.bk===0&&bh>0)v+=Q(0,0,w,bh,cf);if(tq.bk===1&&bh>0)v+=Q(20,0,40,bh,cb)+Q(w-60,0,40,bh,cb);v+=Q(0,bh,w,ch,cb);const cw=w/tq.cols;for(let i=0;i<tq.cols;i++){const x=i*cw;if(tq.rows>0&&s.facade){const rh=ch/tq.rows;for(let j=0;j<tq.rows;j++)v+=Q(x+4,bh+j*rh+4,cw-8,rh-8,cf,'#6b5a48')+hn(x+cw/2-40,bh+j*rh+rh/2-3,80,6)}else if(tq.rows>0)for(let j=1;j<tq.rows;j++)v+=Q(x+18,bh+j*ch/tq.rows,cw-36,18,cb);else if(tq.dr&&s.facade)v+=Q(x+4,bh+4,cw-8,ch-8,cf,'#6b5a48')+hn(x+cw-30,bh+ch/2-80,8,160);else for(let k=1;k<=tq.shv;k++){const y=bh+ch*k/(tq.shv+1);v+=`<line x1="${X(x+18)}" y1="${Y(y)}" x2="${X(x+cw-18)}" y2="${Y(y)}" stroke="#1d2530" stroke-width="2.5"/>`}if(i>0)v+=`<line x1="${X(x)}" y1="${Y(bh)}" x2="${X(x)}" y2="${Y(bh+ch)}" stroke="#1d2530" stroke-width="2"/>`}}v+=`<rect x="${X(0)}" y="${y0}" width="${w*sc}" height="${d*sc}" fill="${cf}" stroke="#6b5a48" stroke-width="1.2"/>`+(tq.sk?`<ellipse cx="${X(w/2)}" cy="${y0+d*sc/2}" rx="${w*sc*.3}" ry="${d*sc*.3}" fill="#b9c0c7" stroke="#6b747c"/>`:'');v+=`<text x="8" y="14" font-size="12" fill="#5c6b7a">Вид спереди</text><text x="8" y="222" font-size="12" fill="#5c6b7a">Вид сверху</text><text x="320" y="396" text-anchor="middle" font-size="13" fill="#0d7377" font-weight="600">${TQN[tq.ty]}: ${tq.w}×${tq.h}×${tq.d} мм</text>`;$('svg').innerHTML=`<svg viewBox="0 0 640 410" role="img" aria-label="Эскиз изделия">${v}</svg>`}
+function tq3d(){const real=s,g=tqg(),{pl,w,d,ch,bh,top}=g,cb=s.cBody,cf=s.cFac,t=18,DK='#2a2e33',fo=s.facade;window.KB=(B,bx,gg)=>{B.length=0;const x0=gg.x0,z0=gg.z0,x1=x0+w,z1=z0+d;if(pl){bx(x0,x1,bh,top,z0,z1,cf);return}bx(x0,x0+t,bh,top,z0,z1,cb);bx(x1-t,x1,bh,top,z0,z1,cb);bx(x0,x1,top-t,top,z0,z1,cb);bx(x0,x1,bh,bh+t,z0,z1,cb);if(tq.bak)bx(x0+t,x1-t,bh+t,top-t,z0,z0+6,cb);if(tq.bk===0&&bh>0){bx(x0,x0+t,0,bh,z0,z1,cb);bx(x1-t,x1,0,bh,z0,z1,cb);bx(x0,x1,0,bh,z1-t,z1,cf)};if(tq.bk===1&&bh>0)[[x0+20,z0+20],[x1-60,z0+20],[x0+20,z1-60],[x1-60,z1-60]].forEach(([a,c])=>bx(a,a+40,0,bh,c,c+40,cb));const cw=w/tq.cols;for(let i=0;i<tq.cols;i++){if(i>0)bx(x0+i*cw-t/2,x0+i*cw+t/2,bh+t,top-t,z0+6,z1,cb);const a=x0+i*cw+(i?t/2:t),b=x0+(i+1)*cw-(i<tq.cols-1?t/2:t),m=(a+b)/2;if(tq.rows>0){const rh=ch/tq.rows;for(let j=0;j<tq.rows;j++){const y1=bh+j*rh+3,y2=bh+(j+1)*rh-3;bx(a+2,b-2,y1,y2,z0+6,z1-t,'#e6e6e2');if(fo){bx(a,b,y1,y2,z1-t,z1,cf);bx(m-60,m+60,(y1+y2)/2-5,(y1+y2)/2+5,z1,z1+12,DK)}}}else if(tq.dr&&fo){bx(a,b,bh+t,top-t,z1-t,z1,cf);bx(b-30,b-20,(bh+top)/2-80,(bh+top)/2+80,z1,z1+12,DK)}else for(let k=1;k<=tq.shv;k++){const y=bh+t+(ch-2*t)*k/(tq.shv+1);bx(a,b,y,y+t,z0+6,z1-2,cb)}};if(s.tp2)bx(x0,x1,top,top+100,z1-t,z1,cf);if(tq.vs&1)bx(x0-2,x0,tq.bk===1?bh:0,top,z0,z1-t,cf);if(tq.vs&2)bx(x1,x1+2,tq.bk===1?bh:0,top,z0,z1-t,cf)};s={...real,w,h:Math.max(top,300),d,plinth:1,kind:'ts',secs:[{w,sh:[],rd:[],dr:[]}],facade:false,led:0};try{draw3d()}finally{s=real;window.KB=null}}
+
+/* ===== удобство и редактирование ===== */
+let cur=0,editId=null;
+const go0=go;go=i=>{cur=i;go0(i)};
+const snap=()=>JSON.stringify({cur,s,k,bd,td,tq,sub4});
+const add0=addItem;addItem=()=>{const n=items.length;add0();if(items.length===n)return;const it=items[items.length-1];it.snap=snap();
+if(editId!==null){const j=items.findIndex(o=>o.id===editId);if(j>=0){items.pop();it.id=editId;items[j]=it}editId=null;say('Изменения сохранены')}renderItems()};
+function editItem(id){const it=items.find(o=>o.id===id),o=JSON.parse(it.snap);editId=id;({s,k,bd,td,tq,sub4}=o);s.pick=null;go(o.cur);colorUI();renderItems();scrollTo(0,0)}
+const ri0=renderItems;renderItems=()=>{ri0();[...$('items').querySelectorAll('.it')].forEach((el,j)=>{const b=document.createElement('button');b.textContent='Изменить';b.onclick=()=>editItem(items[j].id);el.insertBefore(b,el.lastElementChild)});
+if(!items.some(o=>o.id===editId))editId=null;document.querySelector('.view .pr').textContent=editId===null?'＋ В заказ':'✓ Сохранить'};
+const su0=secUI;secUI=()=>{su0();if(s.kind==='tv')$('secs').querySelectorAll('[onclick^="rdAdd"]').forEach(b=>{const p=b.closest('.it');b.remove();[...p.querySelectorAll('b')].filter(x=>x.textContent==='Штанги').forEach(x=>x.parentElement.remove())})};
+const tabs=document.createElement('div');tabs.className='tabs';
+function tab(n){$('wLeft').dataset.t=n;[...tabs.children].forEach((b,i)=>b.className=i===n?'on':'')}
+['Размеры','Внутри','Цвет'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>tab(i);tabs.appendChild(b)});
+$('wT').after(tabs);tab(0);
+const dr0=draw;draw=()=>{dr0();if(mode!=='wd'||s.view!=='2d')return;const w=Math.max(s.w,300),hh=Math.max(s.h,300),q=Math.min(500/w,330/hh);let x=(640-w*q)/2,v='';
+s.secs.forEach((c,i)=>{v+=`<rect data-c="${i}" x="${x}" y="18" width="${Math.max(0,c.w*q)}" height="${hh*q}" fill="transparent"/>`;x+=c.w*q});$('svg').querySelector('svg').insertAdjacentHTML('beforeend',v)};
+const show=el=>{if(!el)return;if(innerWidth>=900)return el.scrollIntoView({block:'nearest',behavior:'smooth'});const top=innerWidth<900?document.querySelector('.view').offsetHeight+8:8;scrollTo({top:el.getBoundingClientRect().top+scrollY-top,behavior:'smooth'})};
+$('svg').addEventListener('click',e=>{const m=e.target.closest('[data-m]'),c=e.target.closest('[data-c]');
+if(m){const id=+m.dataset.m;k.act=k.runs.findIndex(r=>[...r.low,...r.up].some(q=>q.id===id));k.sel=k.sel===id?null:id;k.pick=null;k.addm=0;kui();upd();if(k.sel)show($('cLeft').querySelector('h2[style]'))}
+else if(c){tab(1);show($('secs').children[+c.dataset.c])}});
+$('priceBox').addEventListener('click',e=>{if(e.target.closest('.tot'))$('priceBox').classList.toggle('open')});
+function kType(t){const g=kget(),n=kmk(t);n.id=g.m.id;n.off=g.m.off;if(t!=='tall'&&t!=='cor'&&t!=='ucor')n.w=g.m.w;g.row[g.row.indexOf(g.m)]=n;k.pick=null;kui();upd()}
+kAddM=t=>{const m=kmk(t),r=k.runs[k.act],row=t==='up'||t==='ucor'?r.up:r.low,i=row.findIndex(q=>q.id===k.sel);row.splice(i<0?row.length:i+1,0,m);k.sel=m.id;k.addm=0;k.pick=null;kui();upd()};
+const ke0=kedit;kedit=()=>{const g=kget();if(!g)return ke0();const up=g.row===g.r.up,o=up?[['up','Верхний'],['ucor','Угол верхний']]:[['low','Нижний'],['cor','Угол нижний'],['tall','Пенал'],['fr','Холодильник']];
+return ke0().replace('</h2>',`</h2><div class="f"><label>Тип модуля (можно заменить)</label><select onchange="kType(this.value)">${kO(o,g.m.t)}</select></div><p class="hint">«＋ Модуль» вставит новый сразу после выбранного.</p>`)};
+
+/* ===== часть 2 ===== */
+const MT=[['stone','Камень'],['marble','Мрамор'],['wood','Дерево'],['concrete','Бетон'],['plain','Однотонный'],['tile','Плитка']];
+Object.assign(k,{wp:0,pm:'tile',tm:'stone',tc:'#4a525a',pc:'#dcd8d0'});
+const col=(q,l)=>`<div class="f"><label>${l}</label><input type="color" value="${k[q]}" onchange="k.${q}=this.value;kui();upd()"></div>`;
+const kS0=kS;kS=(q,v)=>{if(q==='pm'||q==='tm'){k[q]=v;kui();upd()}else kS0(q,v)};
+function pat(id,t,c){const d={stone:'<circle cx="5" cy="6" r="2" fill="#fff" opacity=".35"/><circle cx="17" cy="15" r="3" fill="#000" opacity=".2"/>',marble:'<path d="M0 18Q8 6 14 12T24 3" fill="none" stroke="#777" opacity=".5"/>',wood:'<path d="M0 5q6 3 12 0t12 0M0 15q6-3 12 0t12 0" fill="none" stroke="#000" opacity=".25"/>',concrete:'<circle cx="7" cy="17" r="5" fill="#000" opacity=".07"/><circle cx="18" cy="6" r="4" fill="#fff" opacity=".12"/>',plain:'',tile:'<path d="M0 0H24M0 12H24M6 0V12M18 12V24" stroke="#888" fill="none"/>'}[t];return `<pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${c}"/>${d}</pattern>`}
+const kf0=kfront;kfront=(r,sc,ox,oy)=>{let v='',x=ox;if(k.wp)r.low.forEach(m=>{if(m.t==='low'||m.t==='cor')v+=`<rect x="${x}" y="${oy-1460*sc}" width="${m.w*sc}" height="${600*sc}" fill="url(#mW)"/>`;x+=m.w*sc});return v+kf0(r,sc,ox,oy)};
+const kd0=kdraw;kdraw=()=>{kd0();const e=$('svg').querySelector('svg');if(e)e.insertAdjacentHTML('afterbegin','<defs>'+pat('mT',k.tm,k.tc)+pat('mW',k.pm,k.pc)+'</defs>')};
+const kc0=kcalc;kcalc=()=>{k.wall=k.wp?k.runs.reduce((a,r)=>a+r.low.filter(m=>m.t==='low'||m.t==='cor').reduce((b,m)=>b+m.w,0),0):0;return kc0()};
+const ke1=kedit;kedit=()=>{const g=kget();if(!g||g.row!==g.r.up)return ke1();return ke1()+`<div class="f"><label>Техника</label><select onchange="kF('hood',this.value)">${kO([[0,'Нет'],[1,'Вытяжка']],g.m.hood||0)}</select></div>`};
+/* секции и фасады */
+function setN(n){const W=s.w,d=Math.max(n,Math.ceil(W/R.fw)),old=s.secs;let used=0;s.secs=Array.from({length:n},(_,i)=>{const dn=Math.floor(d/n)+(i<d%n?1:0),w=i===n-1?W-used:Math.round(W*dn/d);used+=w;return{...(old[i]||{sh:[],rd:[],dr:[]}),w}});s.pick=null}
+const autoN=()=>Math.max(1,Math.ceil(Math.ceil(s.w/R.fw)/2));
+const sy0=syncW;let lw=s.w;syncW=()=>{if(s.kind==='sw'&&!s.al){if(s.w!==lw&&s.w>=300&&s.w<=9000){lw=s.w;setN(autoN());const e=$('nsec');if(e)e.value=s.secs.length}}else sy0()};
+const sf0=sFac;sFac=()=>{if(!['sw','tv'].includes(s.kind||'sw'))return sf0();const al=s.al&&s.kind==='sw',end=al?s.w-s.alW:1e9;const L=[];let x=0;s.secs.forEach(c=>{const cw=Math.min(c.w,end-x),n=Math.ceil(cw/R.fw);for(let i=0;i<n;i++)L.push({x:x+i*cw/n,w:cw/n,al:0});x+=c.w});if(al)sf0().filter(q=>q.al).forEach(q=>L.push(q));return L};
+const fm0=form;form=()=>{fm0();if(s.kind==='sw'){const o=[...Array(Math.min(8,Math.max(1,Math.floor(s.w/300))))].map((_,i)=>i+1).filter(n=>s.w/n<=1200);$('form').insertAdjacentHTML('beforeend',`<div class="f"><label>Число секций</label><select id="nsec" onchange="setN(+this.value);window.form();secUI();upd()">${kO(o.map(n=>[n,n]),s.secs.length)}</select></div>`)}if(s.kind!=='tv')$('form').insertAdjacentHTML('beforeend',sel('top','Фальшпланка под потолок',[[0,'Нет'],[1,'Спереди'],[2,'Спереди и слева'],[3,'Спереди и справа'],[4,'С трёх сторон']]))};
+const ca0=calc;calc=()=>{s.plinth=s.kind==='cp'||s.kind==='gd'?s.plinth:100;s.backLen=s.bw?(s.al&&s.kind==='sw'?s.w-s.alW:s.w)/1000:0;s.backAl=s.bwA?s.alW/1000:0;const r=ca0();if(['sw','tv'].includes(s.kind||'sw'))s.secs.forEach((c,i)=>{if(c.w>1200)r.e.push(`Секция ${i+1} шире 1200 мм: добавьте секцию`)});
+if(!r.e.length&&s.top&&s.kind!=='tv'){const len=(s.w+(s.top==4?2:s.top>1?1:0)*s.d)/1000;if(R.tp!=null&&R.tp!==''){const c=len*R.tp;r.ext+=c;r.total+=c*(1+R.aPvc);r.asm+=c*R.aPvc}else r.warn=(r.warn?r.warn+'. ':'')+'Верхняя фальшпланка: цена не настроена, в сумму не включена';r.info+=', фальшпланка сверху'}return r};
+L.tp='Верхняя фальшпланка, ₽/пог. м';if(R.tp===undefined)R.tp=D.tp=null;
+const dr1=draw;draw=()=>{dr1();if(mode!=='wd'||s.view!=='2d')return;const w=Math.max(s.w,300),hh=Math.max(s.h,300),p=Math.min(Math.max(s.plinth,0),hh-100),q=Math.min(500/w,330/hh),x=(640-w*q)/2,R1=(y,a)=>`<rect x="${x}" y="${y}" width="${w*q}" height="${a*q}" fill="${s.cFac}" stroke="#6b5a48"/>`;$('svg').querySelector('svg').insertAdjacentHTML('beforeend',R1(18+(hh-p)*q,p)+(s.top&&s.kind!=='tv'?R1(18-100*q,100):''));const e=$('svg').querySelector('svg');e.setAttribute('viewBox','0 -16 640 426')};
+/* кнопки видов тумб */
+const sub=document.createElement('div');sub.id='subbar';$('nav').after(sub);
+const go1=go;go=i=>{go1(i);sub.innerHTML=i===4?SUBO.map(([v,t])=>`<button class="${v===(sub4==='tv'?'tv':'ts'+tq.ty)?'on':''}" onclick="sub4Set('${v}')">${t}</button>`).join(''):''};
+/* картинка */
+async function savePic(plan){const el=$('svg'),cv=el.querySelector('canvas');let img=cv;if(!cv){const e=el.querySelector('svg').cloneNode(true),vb=e.viewBox.baseVal;e.setAttribute('xmlns','http://www.w3.org/2000/svg');e.setAttribute('width',vb.width*2);e.setAttribute('height',vb.height*2);e.style.fontFamily='sans-serif';img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(e.outerHTML);await img.decode()}
+const rows=plan?[]:[...$('priceBox').querySelectorAll('.row')].map(r=>[...r.children].map(c=>c.textContent)),tot=plan?null:$('priceBox').querySelector('.tot'),msg=plan?null:$('priceBox').querySelector('.msg:not(.ok)'),W=1000,ih=Math.round(img.height*W/img.width),c=document.createElement('canvas');c.width=W;c.height=ih+250+rows.length*44;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#1d2530';g.font='bold 34px sans-serif';g.fillText(SEC[cur]+(cl.name?' · '+cl.name:'')+' · '+new Date().toLocaleDateString('ru-RU'),30,50);g.drawImage(img,0,70,W,ih);let y=ih+115;g.font='28px sans-serif';rows.forEach(([a,b])=>{g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillText(b,W-30,y);y+=44});g.textAlign='left';if(tot){g.font='bold 42px sans-serif';g.fillText('Цена: '+tot.querySelector('strong').textContent,30,y+20);g.font='22px sans-serif';g.fillText(tot.lastElementChild.textContent,30,y+60,W-60)}if(msg){g.font='20px sans-serif';g.fillText(msg.textContent,30,y+100,W-60)}
+const blob=await new Promise(r=>c.toBlob(r,'image/png')),filename='mebel-'+Date.now()+'.png';try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d)await d.save({filename,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove()}}catch(e){say('Картинка не сохранена')}}
+const pb=document.createElement('button');pb.textContent='Картинка';pb.title='Сохранить картинкой';pb.onclick=()=>savePic(false);document.querySelector('.view .pr').after(pb);
+/* заказ сохраняется на устройстве */
+const ri1=renderItems;renderItems=()=>{ri1();try{localStorage.setItem('mkOrder',JSON.stringify(items))}catch(e){}};
+try{const a=JSON.parse(localStorage.getItem('mkOrder')||'[]');if(Array.isArray(a)){items=a;sid=Math.max(0,...a.map(o=>o.id))+1}}catch(e){}
+s.bw=0;setN(autoN());
+
+/* ===== часть 3: декоры ===== */
+const DEC=[['plain','Однотонный'],['wood','Дерево'],['stone','Камень'],['marble','Мрамор'],['concrete','Бетон']];
+Object.assign(s,{tFac:'plain',tBody:'plain'});
+const decUI=()=>[['tFac','Декор фасадов'],['tBody','Декор корпуса']].map(([q,l])=>`<div class="f"><label>${l}</label><select onchange="s.${q}=this.value;upd()">${kO(DEC,s[q])}</select></div>`).join('');
+const cu0=colorUI;colorUI=()=>{cu0();$('colors').insertAdjacentHTML('beforeend',decUI())};
+const ku0=kui;kui=()=>{ku0();if(!/setC\(/.test($('cLeft').innerHTML))$('cLeft').insertAdjacentHTML('beforeend','<h2>Цвет и декор кухни</h2>'+[['cFac','Фасады'],['cBody','Корпус']].map(([q,l])=>`<div class="f"><label>${l}</label><input type="color" value="${s[q]}" onchange="s.${q}=this.value;upd()"></div>`).join('')+decUI())};
+function decorate(){const e=$('svg').querySelector('svg');if(!e)return;const put=(el,id)=>el.setAttribute('fill',`url(#${id})`);
+e.querySelectorAll('rect,path').forEach(el=>{const f=el.getAttribute('fill');if(f==='url(#gFac)'||f===s.cFac)put(el,'tF');else if(f==='url(#gBody)'||f===s.cBody)put(el,'tB')});
+const p=(id,t,c)=>pat(id,t,c).replace('<pattern ',t==='wood'?'<pattern patternTransform="rotate(90)" ':'<pattern ');
+e.insertAdjacentHTML('afterbegin','<defs>'+p('tF',s.tFac,s.cFac)+p('tB',s.tBody,s.cBody)+'</defs>')}
+new MutationObserver(decorate).observe($('svg'),{childList:true});
+
+/* ===== клиент, скидка, проекты ===== */
+let TX=0;const grain=(x,y)=>TX==='wood'?1-.13*Math.max(0,Math.sin(x*.55+2.5*Math.sin(y*.021))):TX==='marble'?1-.2*Math.pow(Math.abs(Math.sin((x+y*.6)*.035+Math.sin(y*.05))),14):1-.09*((x*37+y*91+(x*y)%13)%7)/6;
+const ls=(q,d)=>{try{return JSON.parse(localStorage.getItem(q))||d}catch(e){return d}},ss=(q,v)=>{try{localStorage.setItem(q,JSON.stringify(v))}catch(e){say('Не удалось сохранить на устройстве')}};
+const esc=t=>String(t||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cl=ls('mkClient',{name:'',phone:'',disc:0}),prj=ls('mkProjects',[]);
+const box=document.createElement('div');box.innerHTML=[['name','Имя клиента','text'],['phone','Телефон','tel'],['disc','Скидка, %','number']].map(([q,l,t])=>`<div class="f"><label>${l}</label><input data-cl="${q}" type="${t}"></div>`).join('');$('items').before(box);
+const fill=()=>box.querySelectorAll('input').forEach(e=>e.value=cl[e.dataset.cl]||'');
+const due=()=>items.reduce((a,o)=>a+o.r.total,0)*(1-Math.min(100,Math.max(0,+cl.disc||0))/100);
+const sumUp=()=>{$('sum').textContent=fmt(due())};
+box.oninput=e=>{cl[e.target.dataset.cl]=e.target.value;ss('mkClient',cl);sumUp()};
+const pj=document.createElement('div');pj.id='prj';$('items').closest('.card').appendChild(pj);
+function showPrj(){pj.innerHTML='<button id="keep" style="width:100%;margin:8px 0">Сохранить проект клиента</button>'+prj.map((p,i)=>`<div class="it"><div><b>${esc(p.cl.name||'Без имени')}</b><small>${esc(p.date)} · изделий: ${p.items.length}</small></div><button data-open="${i}">Открыть</button><button data-del="${i}">Удалить</button></div>`).join('')}
+function twice(b,t){if(b.dataset.sure)return true;const o=b.textContent;b.dataset.sure=1;b.textContent=t;setTimeout(()=>{b.textContent=o;delete b.dataset.sure},3000);return false}
+pj.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if(b.id==='keep'){if(!items.length)return say('Добавьте изделие в заказ');if(!cl.name)return say('Впишите имя клиента');const p={cl:{...cl},items,date:new Date().toLocaleDateString('ru-RU')},i=prj.findIndex(q=>q.cl.name===cl.name&&q.cl.phone===cl.phone);if(i<0)prj.unshift(p);else prj[i]=p;ss('mkProjects',prj);say('Проект сохранён');showPrj()}
+else if(b.dataset.open){if(items.length&&!twice(b,'Заменить заказ?'))return;const p=prj[+b.dataset.open];cl={...p.cl};items=JSON.parse(JSON.stringify(p.items));sid=Math.max(0,...items.map(o=>o.id))+1;editId=null;ss('mkClient',cl);fill();renderItems()}
+else if(twice(b,'Точно?')){prj.splice(+b.dataset.del,1);ss('mkProjects',prj);showPrj()}};
+$('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.textContent==='Удалить'||b.dataset.sure)&&!twice(b,'Точно удалить?'))e.stopPropagation()},true);
+const ri2=renderItems;renderItems=()=>{ri2();sumUp()};
+const of0=offer;offer=()=>{of0();if(!items.length)return;const q=$('quote');q.querySelector('h1').insertAdjacentHTML('afterend',`<p>Клиент: ${esc(cl.name)} ${esc(cl.phone)}</p>`);if(+cl.disc)q.insertAdjacentHTML('beforeend',`<h2>Со скидкой ${esc(cl.disc)}%: ${fmt(due())}</h2>`)};
+const sch=document.createElement('button');sch.textContent='Схема';sch.onclick=()=>savePic(true);pb.after(sch);pb.textContent='С ценой';
+/* верхняя планка кухни и тумб, фасад у тумб */
+const bt=document.createElement('button');bt.onclick=()=>{s.tp2=s.tp2?0:1;upd()};$('bFas').after(bt);
+function marks(){const t=cur===4&&sub4!=='tv';bt.style.display=cur===1||t?'':'none';bt.textContent='Планка сверху: '+(s.tp2?'есть':'нет');if(t){$('bFas').classList.remove('hide');$('bFas').style.display='';$('bFas').textContent='Фасад: '+(s.facade?'есть':'убран')}}
+const up0=upd;upd=()=>{up0();
+if(s.tp2&&last&&!last.e.length&&!last.miss?.length&&(cur===1||(cur===4&&sub4!=='tv'))){const len=(cur===1?k.runs.reduce((a,r)=>a+r.up.reduce((b,m)=>b+m.w,0),0):tq.w)/1000,t=$('priceBox').querySelector('.tot');if(len&&R.tp!=null&&R.tp!==''){last.total+=len*R.tp;if(t)t.querySelector('strong').textContent=fmt(last.total)}else if(len)$('priceBox').insertAdjacentHTML('beforeend','<div class="msg">Верхняя фальшпланка: цена не настроена, в сумму не включена</div>')}marks()};
+const tq0=tqdraw;tqdraw=()=>{tq0();const e=$('svg').querySelector('svg');if(!e||!s.tp2||s.view==='3d')return;const g=tqg(),q=Math.min(580/g.w,170/g.top,135/g.d);e.insertAdjacentHTML('beforeend',`<rect x="${(640-g.w*q)/2}" y="${190-(g.top+100)*q}" width="${g.w*q}" height="${100*q}" fill="${s.cFac}" stroke="#6b5a48"/>`);e.setAttribute('viewBox','0 -16 640 426')};
+const kd1=kdraw;kdraw=()=>{kd1();const e=$('svg').querySelector('svg');if(e&&s.view!=='3d'&&s.tp2)e.setAttribute('viewBox','0 -34 640 444')};
+const ca1=calc;calc=()=>{const r=ca1();if((s.kind||'sw')==='sw'&&s.secs.some(c=>c.w>900&&c.sh.length))r.warn=(r.warn?r.warn+'. ':'')+'Полка длиннее 900 мм может провиснуть';return r};
+fill();showPrj();
+
+/* ===== полки над ящиками и видимые боковины ===== */
+const VS=[[0,'Нет'],[1,'Левая'],[2,'Правая'],[3,'Обе']],nS=v=>[0,1,1,2][v||0];
+function caps(dr,H){return dr.map(d=>d.b+d.h).filter(t=>t<H-30&&!dr.some(q=>Math.abs(q.b-t)<=5))}
+const strip=(x,y,w,hh,v,c)=>(v&1?`<rect x="${x-6}" y="${y}" width="6" height="${hh}" fill="${c}" stroke="#6b5a48"/>`:'')+(v&2?`<rect x="${x+w}" y="${y}" width="6" height="${hh}" fill="${c}" stroke="#6b5a48"/>`:'');
+const fm1=form;form=()=>{if(s.vs===undefined)s.vs=s.sides>1?3:s.sides?1:0;fm1()};
+const ca2=calc;calc=()=>{if(s.vs!==undefined&&['sw','tv'].includes(s.kind||'sw'))s.sides=nS(s.vs);return ca2()};
+const dr2=draw;draw=()=>{dr2();if(mode!=='wd'||s.view!=='2d'||!s.vs||!['sw','tv'].includes(s.kind||'sw'))return;const w=Math.max(s.w,300),hh=Math.max(s.h,300),q=Math.min(500/w,330/hh);$('svg').querySelector('svg').insertAdjacentHTML('beforeend',strip((640-w*q)/2,18,w*q,hh*q,s.vs,s.cFac))};
+/* кухня: по участку и по пеналу */
+EX.splice(3,3);
+function markSides(){k.runs.forEach(r=>{[...r.low,...r.up].forEach(m=>m._vs=m.t==='tall'?(m.vs||0):0);const put=(a,v)=>{if(a.length){a[0]._vs|=(v||0)&1;a[a.length-1]._vs|=(v||0)&2}};put(r.low.filter(m=>m.t==='low'||m.t==='cor'),r.vl);put(r.up,r.vu)})}
+const kf1=kfront;kfront=(r,sc,ox,oy)=>{markSides();let v=kf1(r,sc,ox,oy),x=ox;const add=m=>{if(m._vs){const up=m.t==='up'||m.t==='ucor',hm=kh(m),b=up?kb(m):0,top=kb(m)+hm+(up&&m.an?m.anh:0);v+=strip(x,oy-top*sc,m.w*sc,(top-b)*sc,m._vs,s.cFac)}};r.low.forEach(m=>{add(m);x+=m.w*sc});x=ox;r.up.forEach(m=>{x+=(m.off||0)*sc;add(m);x+=m.w*sc});return v};
+const k3=k3d;k3d=()=>{markSides();k3()};
+const kc1=kcalc;kcalc=()=>{const sum=(f,q)=>k.runs.reduce((a,r)=>a+(f(r)?nS(r[q]):0),0);
+if(k.runs.some(r=>r.vl!==undefined))k.sL=sum(r=>r.low.length,'vl');if(k.runs.some(r=>r.vu!==undefined))k.sU=sum(r=>r.up.length,'vu');const t=k.runs.flatMap(r=>r.low.filter(m=>m.t==='tall'));if(t.some(m=>m.vs!==undefined)||!t.length)k.sT=t.reduce((a,m)=>a+nS(m.vs),0);return kc1()};
+const vsel=(l,fn,v)=>`<div class="f"><label>${l}</label><select onchange="${fn}">${kO(VS,v||0)}</select></div>`;
+const ku1=kui;kui=()=>{ku1();const r=k.runs[k.act];$('cLeft').insertAdjacentHTML('beforeend','<h2>Видимые боковины участка</h2><div class="g2">'+vsel('Нижний ряд',"kRS('vl',+this.value)",r.vl)+vsel('Верхний ряд',"kRS('vu',+this.value)",r.vu)+'</div>')};
+const ke2=kedit;kedit=()=>{const g=kget();return ke2()+(g&&g.m.t==='tall'?vsel('Видимые боковины пенала',"kF('vs',this.value)",g.m.vs):'')};
+/* тумбы и комоды */
+const tu0=tqui;tqui=()=>{tu0();$('sForm').insertAdjacentHTML('beforeend',vsel('Видимые боковины',"tqS('vs',this.value)",tq.vs))};
+const tq1=tqdraw;tqdraw=()=>{tq1();const e=$('svg').querySelector('svg');if(!e||!+tq.vs||s.view==='3d')return;const g=tqg(),q=Math.min(580/g.w,170/g.top,135/g.d);e.insertAdjacentHTML('beforeend',strip((640-g.w*q)/2,190-g.top*q,g.w*q,(g.top-(tq.bk===1?g.bh:0))*q,+tq.vs,s.cFac))};
+
+nav(0);form();colorUI();secUI();renderItems();upd();
+go(0);
+
+/* ===== вкладки во всех разделах, компьютер, установка ===== */
+function mkTabs(sec,names,apply){const b=document.createElement('div');b.className='tabs';let cur=0;const set=n=>{cur=n;[...b.children].forEach((x,i)=>x.className=i===n?'on':'');apply(n)};names.forEach((t,i)=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{set(i);sec.scrollTop=0};b.appendChild(x)});return{bar:b,set,again:()=>set(cur)}}
+const off=(el,v)=>el.classList.toggle('off',v);
+[['bLeft','bForm','colorsB'],['tLeft','tForm','colorsT']].forEach(([id,f,c])=>{const sec=$(id),t=mkTabs(sec,['Размеры','Цвет'],n=>{off($(f),n!==0);off($(c),n!==1);off(sec.querySelector('p'),n!==0)});sec.querySelectorAll('h2')[0].after(t.bar);t.set(0)});
+const sT=mkTabs($('sLeft'),['Размеры','Внутри','Цвет'],n=>{[...$('sForm').children].forEach(e=>{const x=e.querySelector('[onchange]'),in_=x&&/tqS\('(cols|rows|shv|dr|bak|sk)'/.test(x.getAttribute('onchange'));off(e,n!==(in_?1:0))});off($('sForm'),n===2);off($('colorsS'),n!==2);off($('sLeft').querySelector('p'),n!==0)});
+$('sLeft').querySelector('h2').after(sT.bar);$('sLeft').querySelectorAll('h2')[1]?.classList.add('off');
+['bLeft','tLeft'].forEach(i=>$(i).querySelectorAll('h2')[1].classList.add('off'));
+const tq2=tqui;tqui=()=>{tq2();sT.again()};sT.set(0);
+let kSeen=k.sel;const kT_=mkTabs($('cLeft'),['Общее','Модули','Допы','Цвет'],n=>{let g=0;[...$('cLeft').children].forEach(e=>{if(e===kT_.bar)return;if(e.tagName==='H2'){const t=e.textContent;g=t==='Кухня'?0:t==='Участки'||t.startsWith('Видимые')?1:t.startsWith('Допы')?2:t.startsWith('Цвет')?3:g}off(e,g!==n)})});
+const ku2=kui;kui=()=>{ku2();$('cLeft').prepend(kT_.bar);if(k.sel!==kSeen){kSeen=k.sel;if(k.sel)return kT_.set(1)}kT_.again()};
+const wide=matchMedia('(min-width:900px)');
+function fit(){const w=$('work');if(wide.matches){document.querySelector('header b').after($('nav'));w.style.height=Math.max(520,innerHeight-w.getBoundingClientRect().top-scrollY)+'px'}else{document.querySelector('header').after($('nav'));w.style.height=''}}
+const go2=go;go=i=>{go2(i);fit()};addEventListener('resize',fit);fit();
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
